@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM·2.0 Synthesizer — Ordenador</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f1c1a%22/%3E%3Cpath d=%22M6 22h20M8 10h8%22 stroke=%22%23e07a3c%22 stroke-width=%223%22/%3E%3Cpath d=%22M8 10v12M22 10v12%22 stroke=%22%23e4dccb%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<style>
+/*CORE_CSS*/
+body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100%;padding:24px 16px;overflow:auto;
+  background:radial-gradient(ellipse at 50% 0%,#2a2522 0%,#0d0c0b 65%)}
+.synth{width:min(1380px,100%);background:linear-gradient(180deg,var(--body2),var(--body) 30%);border-radius:10px;
+  box-shadow:0 0 0 1px #000,0 30px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
+  border-top:8px solid #141211;border-bottom:14px solid #141211}
+.cheek{display:flex}
+.cheek::before,.cheek::after{content:"";width:18px;flex:none;background:linear-gradient(90deg,#120f0d,#2a2421 60%,#120f0d)}
+.cheek>.inner{flex:1;min-width:0}
+.top{display:grid;grid-template-columns:220px 1fr auto;gap:28px;align-items:center;padding:20px 26px 14px}
+.left{display:flex;flex-direction:column;gap:14px}
+.left-knobs{display:flex;gap:16px}
+.left-knobs .knob{width:56px}
+.midi{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em;color:var(--muted);max-width:210px}
+.midi .dot{width:8px;height:8px;border-radius:50%;background:#3a2a26;flex:none}
+.midi.ok .dot{background:#5fe36a;box-shadow:0 0 6px #5fe36a}
+.midi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.center{display:flex;flex-direction:column;gap:12px;min-width:0}
+#lcd .lcd-text{font-size:21px;line-height:1.3;padding:10px 16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .dark-btn{height:30px;padding:0 12px}
+.row .lab{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:700;margin:0 2px 0 8px}
+.row .val{font-family:"Courier New",monospace;font-weight:700;color:var(--orange);min-width:34px;text-align:center}
+.knobs{display:grid;grid-template-columns:repeat(3,62px);gap:10px 16px}
+.knobs .knob{width:62px}
+.section-title{font-size:9px;letter-spacing:.3em;color:var(--muted);font-weight:700;padding:0 26px 6px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.presets{display:grid;grid-template-columns:repeat(10,1fr);gap:9px 8px;padding:4px 26px 18px}
+.presets .mbtn{height:46px}
+.bottom{display:flex;gap:14px;padding:0 26px 22px;height:250px}
+.wheels{display:flex;gap:10px;flex:none;padding:12px 14px;background:var(--panel);border-radius:6px;box-shadow:inset 0 0 0 1px #000}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wheel .strip{width:34px;flex:1}
+.wheel span{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+#kbd{flex:1;border-radius:4px;box-shadow:0 0 0 2px #000}
+.help{width:min(1380px,100%);margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;color:var(--muted);font-size:12px;line-height:1.6}
+.help div{background:#171513;border:1px solid #2a2522;border-radius:6px;padding:12px 14px}
+.help h3{margin:0 0 6px;font-size:10px;letter-spacing:.2em;color:var(--ink)}
+kbd{font-family:"Courier New",monospace;font-weight:700;color:var(--orange);background:#25211e;border:1px solid #3a3430;border-radius:3px;padding:0 5px}
+.key .klabel{white-space:pre-line;line-height:1.15}
+@media (max-width:1050px){.top{grid-template-columns:1fr;}.presets{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<div class="power" id="power">
+  <div class="brand" style="align-items:center"><b>FM<i>·</i>2.0</b><small>DIGITAL FM SYNTHESIZER</small></div>
+  <button id="powerBtn" aria-label="Encender">⏻</button>
+  <p>Pulsa para encender (o pulsa cualquier tecla).<br>Toca con el teclado del ordenador o conecta un teclado MIDI por USB.</p>
+</div>
+
+<div class="synth"><div class="cheek"><div class="inner">
+  <div class="top">
+    <div class="left">
+      <div class="brand"><b>FM<i>·</i>2.0</b><small>DIGITAL FM SYNTHESIZER</small></div>
+      <div class="left-knobs"><div id="k-volume"></div><div id="k-vel"></div></div>
+      <div class="midi" id="midi"><i class="dot"></i><span>MIDI: buscando…</span></div>
+    </div>
+    <div class="center">
+      <div id="lcd"></div>
+      <div class="row">
+        <button class="dark-btn" id="prev">◄</button>
+        <button class="dark-btn" id="next">►</button>
+        <span class="lab">OCTAVA</span>
+        <button class="dark-btn" id="octDn">−</button><span class="val" id="octVal">C3</span><button class="dark-btn" id="octUp">+</button>
+        <span class="lab">TRANSP.</span>
+        <button class="dark-btn" id="trDn">−</button><span class="val" id="trVal">0</span><button class="dark-btn" id="trUp">+</button>
+        <span style="flex:1"></span>
+        <button class="dark-btn" id="sus">SUSTAIN</button>
+        <button class="dark-btn" id="panic">PANIC</button>
+      </div>
+    </div>
+    <div class="knobs">
+      <div id="k-bright"></div><div id="k-attack"></div><div id="k-release"></div>
+      <div id="k-chorus"></div><div id="k-delay"></div><div id="k-reverb"></div>
+    </div>
+  </div>
+  <div class="section-title">VOICE SELECT</div>
+  <div class="presets" id="presets"></div>
+  <div class="bottom">
+    <div class="wheels">
+      <div class="wheel"><div id="pitch"></div><span>PITCH</span></div>
+      <div class="wheel"><div id="mod"></div><span>MOD</span></div>
+    </div>
+    <div id="kbd"></div>
+  </div>
+</div></div></div>
+
+<div class="help">
+  <div><h3>NOTAS</h3>Fila inferior <kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> <kbd>D</kbd> <kbd>C</kbd>… = octava base (teclas blancas y negras).<br>Fila superior <kbd>Q</kbd> <kbd>2</kbd> <kbd>W</kbd> <kbd>3</kbd> <kbd>E</kbd>… = octava siguiente. Las letras aparecen sobre cada tecla.</div>
+  <div><h3>CONTROLES</h3><kbd>←</kbd> <kbd>→</kbd> octava · <kbd>↑</kbd> <kbd>↓</kbd> sonido<br><kbd>Espacio</kbd> (mantener) sustain · <kbd>Re Pág</kbd> <kbd>Av Pág</kbd> transporte · <kbd>Esc</kbd> panic</div>
+  <div><h3>MANDOS Y MIDI</h3>Arrastra los mandos arriba/abajo (Mayús = fino), rueda del ratón o doble clic para resetear.<br>Teclado MIDI USB: notas, velocidad, pitch bend, mod (CC1), sustain (CC64), volumen (CC7) y cambio de programa. Chrome o Edge.</div>
+</div>
+
+<script>
+/*CORE_JS*/
+</script>
+<script>
+(function(){
+  const E = FM20, { Knob, Keyboard, LCD, Strip } = E.ui;
+  const $ = id => document.getElementById(id);
+  const CAT_COLORS = { KEYS:'var(--teal)', BRASS:'var(--orange)', ORGAN:'var(--orange)', ENSEMBLE:'var(--magenta)', PAD:'var(--magenta)',
+    VOICE:'var(--magenta)', BASS:'var(--gold)', BELL:'#6aa0d8', MALLET:'#6aa0d8', WIND:'#6aa0d8', SYNTH:'#8fc04a' };
+
+  let oct = 0, vel = 0.85;
+  const base = () => 48 + oct * 12;
+
+  // --- LCD ---
+  const lcd = LCD($('lcd'));
+  const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
+  function lcdBase() {
+    const p = E.preset;
+    lcd.set(`P${String(E.presetIndex + 1).padStart(2, '0')}  ${p.n}`, `${pad(p.c, 9)}OCT ${E.noteName(base())}${E.sustain ? '  SUS' : ''}`);
+  }
+
+  // --- Mandos ---
+  const knobs = {};
+  ['volume', 'bright', 'attack', 'release', 'chorus', 'delay', 'reverb'].forEach(k => {
+    knobs[k] = Knob($('k-' + k), { label: E.PARAM_LABELS[k], value: E.params[k], def: k === 'volume' ? 0.7 : 0.5, onInput: v => E.set(k, v) });
+  });
+  const velKnob = Knob($('k-vel'), { label: 'VELOC.', value: vel, def: 0.85, onInput: v => { vel = Math.max(0.05, v); lcd.flash('VELOCIDAD TECLADO', bar(v)); } });
+  const bar = v => '█'.repeat(Math.round(v * 14)).padEnd(14, '·') + ' ' + String(Math.round(v * 99)).padStart(2, '0');
+
+  // --- Presets ---
+  const pbtns = E.presets.map((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'mbtn';
+    b.innerHTML = `<i class="stripe" style="background:${CAT_COLORS[p.c] || 'var(--teal)'}"></i><i class="led"></i><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nm">${p.n}</span>`;
+    b.addEventListener('click', () => { start(); E.setPreset(i); });
+    $('presets').appendChild(b);
+    return b;
+  });
+
+  // --- Teclado en pantalla ---
+  const kb = Keyboard($('kbd'), { from: 36, to: 96, onOn: (n, v) => { start(); E.noteOn(n, v); }, onOff: n => E.noteOff(n) });
+  E.onNote = (n, on) => kb.setActive(n, on);
+
+  // --- Ruedas ---
+  Strip($('pitch'), { spring: true, onInput: v => E.setBend(v) });
+  const modStrip = Strip($('mod'), { spring: false, value: 0, onInput: v => E.setMod(v) });
+
+  // --- Mapa del teclado del ordenador ---
+  const MAP = { IntlBackslash: -1, KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7, KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11,
+    Comma: 12, KeyL: 13, Period: 14, Semicolon: 15, Slash: 16,
+    KeyQ: 12, Digit2: 13, KeyW: 14, Digit3: 15, KeyE: 16, KeyR: 17, Digit5: 18, KeyT: 19, Digit6: 20, KeyY: 21, Digit7: 22, KeyU: 23,
+    KeyI: 24, Digit9: 25, KeyO: 26, Digit0: 27, KeyP: 28, BracketLeft: 29, Equal: 30, BracketRight: 31 };
+  const US = { IntlBackslash: '<', Comma: ',', Period: '.', Semicolon: ';', Slash: '/', BracketLeft: '[', Equal: '=', BracketRight: ']' };
+  let chars = {};
+  Object.keys(MAP).forEach(c => chars[c] = US[c] || c.replace(/^Key|^Digit/, ''));
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
+    navigator.keyboard.getLayoutMap().then(m => {
+      Object.keys(MAP).forEach(c => { const ch = m.get(c); if (ch) chars[c] = ch.toUpperCase(); });
+      updateLabels();
+    }).catch(() => {});
+  }
+  function updateLabels() {
+    const lab = {};
+    Object.keys(MAP).forEach(c => {
+      const n = base() + MAP[c];
+      lab[n] = lab[n] ? (c.startsWith('Key') || c.startsWith('Digit') ? chars[c] + '\n' + lab[n] : lab[n] + '\n' + chars[c]) : chars[c];
+    });
+    kb.setLabels(lab);
+    $('octVal').textContent = E.noteName(base());
+  }
+
+  function setOct(d) {
+    oct = Math.max(-3, Math.min(3, oct + d));
+    updateLabels(); lcdBase(); lcd.flash('OCTAVA', `BASE ${E.noteName(base())}  (${oct >= 0 ? '+' : ''}${oct})`);
+  }
+  function setTr(d) {
+    E.transpose = d === 0 ? 0 : Math.max(-12, Math.min(12, E.transpose + d));
+    $('trVal').textContent = (E.transpose > 0 ? '+' : '') + E.transpose;
+    lcd.flash('TRANSPORTE', `${E.transpose > 0 ? '+' : ''}${E.transpose} SEMITONOS`);
+  }
+
+  const down = new Map();
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const c = e.code;
+    if (c in MAP) {
+      e.preventDefault();
+      if (e.repeat || down.has(c)) return;
+      start();
+      const n = base() + MAP[c]; down.set(c, n); E.noteOn(n, vel);
+      return;
+    }
+    switch (c) {
+      case 'Space': e.preventDefault(); if (!e.repeat) { start(); E.setSustain(true); } break;
+      case 'ArrowLeft': e.preventDefault(); setOct(-1); break;
+      case 'ArrowRight': e.preventDefault(); setOct(1); break;
+      case 'ArrowUp': e.preventDefault(); start(); E.setPreset(E.presetIndex - 1); break;
+      case 'ArrowDown': e.preventDefault(); start(); E.setPreset(E.presetIndex + 1); break;
+      case 'PageUp': e.preventDefault(); setTr(1); break;
+      case 'PageDown': e.preventDefault(); setTr(-1); break;
+      case 'Home': e.preventDefault(); setTr(0); break;
+      case 'Escape': panic(); break;
+    }
+  }, true);
+  window.addEventListener('keyup', e => {
+    const c = e.code;
+    if (down.has(c)) { E.noteOff(down.get(c)); down.delete(c); }
+    if (c === 'Space') { e.preventDefault(); E.setSustain(false); }
+  }, true);
+  window.addEventListener('blur', () => { down.forEach(n => E.noteOff(n)); down.clear(); E.setSustain(false); });
+  // que los botones no se queden con el foco (Espacio los pulsaría)
+  document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+
+  // --- Botones ---
+  $('prev').onclick = () => { start(); E.setPreset(E.presetIndex - 1); };
+  $('next').onclick = () => { start(); E.setPreset(E.presetIndex + 1); };
+  $('octDn').onclick = () => setOct(-1); $('octUp').onclick = () => setOct(1);
+  $('trDn').onclick = () => setTr(-1); $('trUp').onclick = () => setTr(1);
+  $('sus').onclick = () => { start(); E.setSustain(!E.sustain); };
+  $('panic').onclick = panic;
+  function panic() { down.clear(); E.allOff(); E.setSustain(false); lcd.flash('PANIC', 'TODAS LAS NOTAS OFF'); }
+
+  // --- Cambios del motor -> UI ---
+  let saveT, booting;
+  E.onChange = (name, v) => {
+    if (knobs[name]) { knobs[name].set(v); if (!booting) lcd.flash(E.PARAM_LABELS[name], bar(v)); }
+    if (name === 'preset') { pbtns.forEach((b, i) => b.classList.toggle('sel', i === v)); lcdBase(); }
+    if (name === 'sustain') { $('sus').classList.toggle('on', v); lcdBase(); }
+    if (name === 'mod') modStrip.set(v);
+    clearTimeout(saveT); saveT = setTimeout(E.save, 400);
+  };
+
+  // --- Encendido ---
+  let started = false;
+  function start() {
+    if (started) { E.init(); return; }
+    started = true;
+    E.init();
+    $('power').classList.add('hide');
+    lcd.flash('*  FM·2.0  READY  *', 'DIGITAL FM SYNTH', 1500);
+    E.initMIDI((ok, txt) => { $('midi').classList.toggle('ok', !!ok); $('midi').querySelector('span').textContent = 'MIDI: ' + txt; });
+  }
+  $('powerBtn').onclick = start;
+  $('power').addEventListener('pointerdown', e => { if (e.target === $('power')) start(); });
+
+  booting = true;
+  E.load();
+  updateLabels(); lcdBase();
+  booting = false;
+})();
+</script>
+</body>
+</html>

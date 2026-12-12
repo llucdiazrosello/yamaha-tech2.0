@@ -1,0 +1,81 @@
+:root{
+  --body:#1f1c1a; --body2:#2b2724; --panel:#151312; --line:#3a3430;
+  --cream:#e4dccb; --cream2:#c9bfa9; --ink:#e9e2d4; --muted:#8f857a;
+  --teal:#3aa79c; --orange:#e07a3c; --magenta:#c04a86; --gold:#d6b04a; --led:#ff3a2a;
+  --lcd1:#b4cc72; --lcd2:#93b04e; --lcdink:#1c280c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0c0b;color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Marca */
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand b{font-size:22px;font-weight:800;font-style:italic;letter-spacing:.14em;color:var(--ink)}
+.brand b i{color:var(--orange);font-style:inherit}
+.brand small{font-size:9px;letter-spacing:.42em;color:var(--muted);margin-top:4px}
+
+/* LCD */
+.lcd{position:relative;background:linear-gradient(180deg,var(--lcd1),var(--lcd2));border-radius:4px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px #0b0a09,0 0 0 4px #3b3530;overflow:hidden;color:var(--lcdink)}
+.lcd-text{position:relative;z-index:2;font-family:"Courier New",Courier,monospace;font-weight:700;white-space:pre;letter-spacing:.06em;padding:6px 10px}
+.lcd .scope{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:.35}
+.lcd::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px)}
+
+/* Botón de membrana */
+.mbtn{position:relative;border:0;border-radius:3px;background:linear-gradient(180deg,var(--cream),var(--cream2));
+  color:#2a241e;font-weight:700;letter-spacing:.04em;box-shadow:0 2px 0 #6f6658,0 3px 4px rgba(0,0,0,.5);
+  padding:0;text-align:left;overflow:hidden;touch-action:manipulation}
+.mbtn:active,.mbtn.pressed{transform:translateY(2px);box-shadow:0 0 0 #6f6658,0 1px 2px rgba(0,0,0,.5)}
+.mbtn .stripe{position:absolute;left:0;right:0;top:0;height:5px;background:var(--teal)}
+.mbtn .led{position:absolute;right:6px;top:9px;width:7px;height:7px;border-radius:50%;background:#4a1a14;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+.mbtn.sel .led,.mbtn.on .led{background:var(--led);box-shadow:0 0 6px 1px rgba(255,58,42,.8)}
+.mbtn .num{display:block;font-size:9px;color:#6b6152;margin:10px 0 0 7px}
+.mbtn .nm{display:block;font-size:11px;margin:1px 7px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dark-btn{border:1px solid #47403a;border-radius:4px;background:linear-gradient(180deg,#3a3430,#24201d);color:var(--ink);
+  font-size:11px;font-weight:700;letter-spacing:.08em;box-shadow:0 2px 0 #0a0908;touch-action:manipulation}
+.dark-btn:active{transform:translateY(1px);box-shadow:none}
+.dark-btn.on{color:#fff;border-color:var(--led);box-shadow:0 0 8px rgba(255,58,42,.45),0 2px 0 #0a0908}
+
+/* Mando giratorio */
+.knob{display:flex;flex-direction:column;align-items:center;gap:2px;touch-action:none;cursor:ns-resize;outline:none}
+.knob svg{width:100%;max-width:56px;aspect-ratio:1;overflow:visible}
+.k-track{fill:none;stroke:#3d3732;stroke-width:4;stroke-linecap:round}
+.k-val{fill:none;stroke:var(--orange);stroke-width:4;stroke-linecap:round}
+.k-cap{fill:#2e2a27;stroke:#0d0c0b;stroke-width:1.5}
+.k-ptr{stroke:var(--cream);stroke-width:2.6;stroke-linecap:round}
+.knob.active .k-cap,.knob:focus-visible .k-cap{stroke:var(--orange)}
+.k-label{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+
+/* Teclado */
+.kbd{position:relative;touch-action:none;background:#0b0a09;overflow:hidden}
+.key{position:absolute;top:0}
+.key.white{height:100%;background:linear-gradient(180deg,#f2eee6 0%,#fbf9f4 80%,#e2ddd2 100%);
+  border-left:1px solid #2b2724;border-bottom:4px solid #cfc8ba;border-radius:0 0 5px 5px;z-index:1}
+.key.black{height:61%;background:linear-gradient(180deg,#2a2725,#141211 85%,#2d2a27);border-radius:0 0 4px 4px;z-index:2;
+  box-shadow:inset 0 -6px 0 #3a3633,0 3px 4px rgba(0,0,0,.6)}
+.key.white.on{background:linear-gradient(180deg,#e7dccb,#f4cfae);border-bottom-width:1px}
+.key.black.on{background:linear-gradient(180deg,#3b2f28,#5b3422);box-shadow:inset 0 -2px 0 #6a3b25}
+.key .cname{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;color:#9b9285;font-weight:700}
+.key .klabel{position:absolute;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--orange);font-family:"Courier New",monospace}
+.key.white .klabel{bottom:24px}
+.key.black .klabel{bottom:8px;color:#f0b48c}
+.kbd::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.75),transparent)}
+
+/* Tiras / ruedas */
+.strip{position:relative;touch-action:none;border-radius:6px;background:linear-gradient(90deg,#141211,#2a2623 50%,#141211);
+  box-shadow:inset 0 0 0 1px #000,inset 0 4px 10px rgba(0,0,0,.8);overflow:hidden;cursor:ns-resize}
+.strip.spring::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:1px;background:#4a423b}
+.strip-thumb{position:absolute;left:3px;right:3px;height:18px;margin-top:-9px;border-radius:3px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#4a433d 0 2px,#5e5650 2px 4px);box-shadow:0 0 0 1px #000,0 2px 4px rgba(0,0,0,.6)}
+.strip.spring .strip-thumb{transition:top .12s}
+.strip:active .strip-thumb{transition:none}
+
+/* Pantalla de encendido */
+.power{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(ellipse at center,#2b2724 0%,#0d0c0b 70%);text-align:center;padding:20px}
+.power button{width:96px;height:96px;border-radius:50%;border:3px solid #4a423b;background:radial-gradient(circle at 40% 35%,#3a3430,#141211);
+  color:var(--led);font-size:34px;box-shadow:0 0 0 6px #0d0c0b,0 0 30px rgba(255,58,42,.25)}
+.power p{margin:0;color:var(--muted);font-size:13px;letter-spacing:.06em;max-width:340px;line-height:1.5}
+.power.hide{display:none}
