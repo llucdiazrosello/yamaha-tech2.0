@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1f1c1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FM·2.0 Synthesizer — Móvil</title>
+<style>
+/*CORE_CSS*/
+html,body{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--body);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:linear-gradient(180deg,var(--body2),var(--body));border-bottom:1px solid #000;flex:none}
+.bar .brand b{font-size:15px}.bar .brand small{font-size:6px;letter-spacing:.3em}
+#lcd{flex:1;min-width:0;height:40px}
+#lcd .lcd-text{font-size:13px;line-height:1.2;padding:4px 8px}
+.bar .dark-btn{height:34px;min-width:38px;padding:0 8px;font-size:15px}
+.panel{flex:none;background:var(--body);border-bottom:1px solid #000}
+.panel.hide{display:none}
+.tabs{display:flex;gap:4px;padding:6px 8px 0}
+.tabs button{flex:none;border:0;background:none;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.16em;padding:4px 8px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--orange)}
+.presets{display:grid;grid-template-rows:repeat(2,40px);grid-auto-flow:column;grid-auto-columns:96px;gap:7px;padding:8px;
+  overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.presets::-webkit-scrollbar{display:none}
+.presets .mbtn .num{margin-top:8px}
+.knobs{display:flex;justify-content:space-around;gap:4px;padding:6px 6px 4px;overflow-x:auto}
+.knobs .knob{width:50px;flex:none}
+.knobs.hide,.presets.hide{display:none}
+.ctrl{display:flex;align-items:center;gap:6px;padding:6px 8px;flex:none;background:var(--panel);overflow-x:auto;scrollbar-width:none}
+.ctrl::-webkit-scrollbar{display:none}
+.ctrl .dark-btn{height:34px;min-width:36px;padding:0 9px;flex:none}
+.ctrl .lab{font-size:8px;letter-spacing:.14em;color:var(--muted);font-weight:800;flex:none}
+.ctrl .val{font-family:"Courier New",monospace;font-weight:700;color:var(--orange);font-size:13px;min-width:56px;text-align:center;flex:none}
+.ctrl .sp{flex:1;min-width:4px}
+.play{flex:1;display:flex;gap:6px;padding:6px;min-height:0;background:var(--panel)}
+.play .strip{width:30px;flex:none}
+.play .stripcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.play .stripcol .strip{flex:1}
+.play .stripcol span{font-size:7px;letter-spacing:.12em;color:var(--muted);font-weight:800}
+#kbd{flex:1;border-radius:4px;box-shadow:0 0 0 2px #000}
+.hint{display:none;font-size:10px;color:var(--muted);text-align:center;padding:4px;background:var(--panel);letter-spacing:.06em}
+@media (orientation:portrait){.hint{display:block}}
+@media (max-height:420px) and (orientation:landscape){
+  .bar{padding:4px 8px}#lcd{height:34px}#lcd .lcd-text{font-size:11px;padding:3px 8px}
+  .presets{grid-template-rows:repeat(2,34px);gap:5px;padding:5px 8px}
+  .presets .mbtn .num{display:none}.presets .mbtn .nm{margin:12px 7px 0}
+  .knobs .knob{width:42px}.k-label{font-size:8px}
+  .ctrl{padding:4px 8px}.ctrl .dark-btn{height:30px}
+}
+</style>
+</head>
+<body>
+<div class="power" id="power">
+  <div class="brand" style="align-items:center"><b>FM<i>·</i>2.0</b><small>DIGITAL FM SYNTHESIZER</small></div>
+  <button id="powerBtn" aria-label="Encender">⏻</button>
+  <p>Toca para encender.<br>Mejor en horizontal y con el volumen subido.<br>En iPhone, quita el modo silencio.</p>
+</div>
+
+<header class="bar">
+  <div class="brand"><b>FM<i>·</i>2.0</b><small>FM SYNTH</small></div>
+  <div id="lcd"></div>
+  <button class="dark-btn" id="togglePanel" aria-label="Mostrar u ocultar panel">▲</button>
+  <button class="dark-btn" id="fs" aria-label="Pantalla completa">⛶</button>
+</header>
+
+<section class="panel" id="panel">
+  <div class="tabs"><button class="on" data-tab="presets">SONIDOS</button><button data-tab="knobs">MANDOS</button></div>
+  <div class="presets" id="presets"></div>
+  <div class="knobs hide" id="knobs">
+    <div id="k-volume"></div><div id="k-bright"></div><div id="k-attack"></div><div id="k-release"></div>
+    <div id="k-chorus"></div><div id="k-delay"></div><div id="k-reverb"></div>
+  </div>
+</section>
+
+<nav class="ctrl">
+  <span class="lab">OCT</span>
+  <button class="dark-btn" id="octDn">−</button><span class="val" id="range">C3–C5</span><button class="dark-btn" id="octUp">+</button>
+  <span class="lab">TECLAS</span>
+  <button class="dark-btn" id="kDn">−</button><button class="dark-btn" id="kUp">+</button>
+  <span class="sp"></span>
+  <button class="dark-btn" id="sus">SUS</button>
+  <button class="dark-btn" id="panic">■</button>
+</nav>
+
+<main class="play">
+  <div class="stripcol"><div id="pitch"></div><span>PITCH</span></div>
+  <div class="stripcol"><div id="mod"></div><span>MOD</span></div>
+  <div id="kbd"></div>
+</main>
+<div class="hint">↻ Gira el móvil para tener más teclas</div>
+
+<script>
+/*CORE_JS*/
+</script>
+<script>
+(function(){
+  const E = FM20, { Knob, Keyboard, LCD, Strip, isBlack } = E.ui;
+  const $ = id => document.getElementById(id);
+  const CAT_COLORS = { KEYS:'var(--teal)', BRASS:'var(--orange)', ORGAN:'var(--orange)', ENSEMBLE:'var(--magenta)', PAD:'var(--magenta)',
+    VOICE:'var(--magenta)', BASS:'var(--gold)', BELL:'#6aa0d8', MALLET:'#6aa0d8', WIND:'#6aa0d8', SYNTH:'#8fc04a' };
+
+  // bloquear zoom / gestos del sistema
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+
+  const lcd = LCD($('lcd'));
+  const bar = v => '█'.repeat(Math.round(v * 10)).padEnd(10, '·') + ' ' + String(Math.round(v * 99)).padStart(2, '0');
+  function lcdBase() {
+    const p = E.preset;
+    lcd.set(`P${String(E.presetIndex + 1).padStart(2, '0')} ${p.n}`, `${p.c}${E.sustain ? '  SUS' : ''}`);
+  }
+
+  // --- Mandos ---
+  const knobs = {};
+  ['volume', 'bright', 'attack', 'release', 'chorus', 'delay', 'reverb'].forEach(k => {
+    knobs[k] = Knob($('k-' + k), { label: E.PARAM_LABELS[k], value: E.params[k], def: k === 'volume' ? 0.7 : 0.5, onInput: v => E.set(k, v) });
+  });
+
+  // --- Pestañas ---
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('presets').classList.toggle('hide', b.dataset.tab !== 'presets');
+    $('knobs').classList.toggle('hide', b.dataset.tab !== 'knobs');
+  }));
+  $('togglePanel').onclick = () => {
+    const h = $('panel').classList.toggle('hide');
+    $('togglePanel').textContent = h ? '▼' : '▲';
+  };
+
+  // --- Presets ---
+  const pbtns = E.presets.map((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'mbtn';
+    b.innerHTML = `<i class="stripe" style="background:${CAT_COLORS[p.c] || 'var(--teal)'}"></i><i class="led"></i><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nm">${p.n}</span>`;
+    b.addEventListener('click', () => { start(); E.setPreset(i); });
+    $('presets').appendChild(b);
+    return b;
+  });
+
+  // --- Teclado táctil ---
+  let startNote = 48, whites = null, userSized = false;
+  const defaultWhites = () => (innerWidth > innerHeight ? (innerWidth > 900 ? 22 : 15) : 8);
+  function endFor(from, w) { let n = from, c = 0; while (true) { if (!isBlack(n)) { c++; if (c === w) return n; } n++; } }
+  const kb = Keyboard($('kbd'), { from: 48, to: 72, onOn: (n, v) => { start(); E.noteOn(n, v); }, onOff: n => E.noteOff(n) });
+  function layout() {
+    if (!userSized) whites = defaultWhites();
+    const to = endFor(startNote, whites);
+    kb.setRange(startNote, to);
+    $('range').textContent = E.noteName(startNote) + '–' + E.noteName(to);
+  }
+  E.onNote = (n, on) => kb.setActive(n, on);
+  $('octDn').onclick = () => { if (startNote > 12) { startNote -= 12; layout(); } };
+  $('octUp').onclick = () => { if (endFor(startNote + 12, whites) <= 108) { startNote += 12; layout(); } };
+  $('kDn').onclick = () => { userSized = true; whites = Math.max(5, whites - 1); layout(); };
+  $('kUp').onclick = () => { userSized = true; whites = Math.min(36, whites + 1); layout(); };
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 150); });
+
+  // --- Tiras ---
+  Strip($('pitch'), { spring: true, onInput: v => E.setBend(v) });
+  const modStrip = Strip($('mod'), { spring: false, value: 0, onInput: v => E.setMod(v) });
+
+  // --- Botones ---
+  $('sus').onclick = () => { start(); E.setSustain(!E.sustain); };
+  $('panic').onclick = () => { E.allOff(); E.setSustain(false); lcd.flash('PANIC', 'NOTAS OFF'); };
+  const fsOK = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+  if (!fsOK) $('fs').style.display = 'none';
+  $('fs').onclick = () => {
+    const d = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+    if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+  };
+
+  let saveT, booting = true;
+  E.onChange = (name, v) => {
+    if (knobs[name]) { knobs[name].set(v); if (!booting) lcd.flash(E.PARAM_LABELS[name], bar(v)); }
+    if (name === 'preset') {
+      pbtns.forEach((b, i) => b.classList.toggle('sel', i === v)); lcdBase();
+      if (!booting) pbtns[v].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    }
+    if (name === 'sustain') { $('sus').classList.toggle('on', v); lcdBase(); }
+    if (name === 'mod') modStrip.set(v);
+    clearTimeout(saveT); saveT = setTimeout(E.save, 400);
+  };
+
+  let started = false;
+  function start() {
+    E.init();
+    if (started) return;
+    started = true;
+    $('power').classList.add('hide');
+    lcd.flash('* FM·2.0 READY *', 'DIGITAL FM SYNTH', 1500);
+  }
+  $('powerBtn').onclick = start;
+  $('power').addEventListener('pointerdown', e => { if (e.target === $('power')) start(); });
+  // al volver a la app, reanudar el audio (iOS lo suspende)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) E.allOff(); else if (started) E.init(); });
+
+  E.load();
+  layout(); lcdBase();
+  booting = false;
+})();
+</script>
+</body>
+</html>
