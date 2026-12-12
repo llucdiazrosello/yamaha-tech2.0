@@ -1,12 +1,18 @@
-# FM·2.0 Synthesizer
+# TECH·2.0 Groovebox
 
-Sintetizador FM para el navegador, inspirado en los sintetizadores digitales de los 80. Web Audio puro, sin dependencias, funciona offline.
+Groovebox para el navegador inspirada en el flujo de trabajo de las "music production studios" portátiles: batería, sintes, FM, sampler y secuenciador por pasos. Web Audio puro, sin dependencias, funciona offline. Proyecto no oficial, sin relación con ningún fabricante.
 
-- **`movil.html`** — teclado táctil multitoque (glissando, pitch/mod, octavas, nº de teclas).
-- **`ordenador.html`** — toca con el teclado del PC (`Z S X D C…` / `Q 2 W 3 E…`) o un teclado MIDI USB (Chrome/Edge).
-- **`index.html`** — página de inicio con las dos versiones.
+- **`movil.html`**: panel táctil multitoque (mejor en horizontal).
+- **`ordenador.html`**: el panel completo; se toca con el teclado del PC, el ratón o un teclado MIDI USB (Chrome/Edge).
+- **`index.html`**: página de inicio.
 
-20 sonidos (E.Piano, Brass, Strings, FM Bass, Organ, Bells, Pads, Leads…), chorus, delay y reverb.
+## Qué tiene
+- **11 pistas**: KICK, SNARE, CLAP, HAT 1, HAT 2, PERC 1, PERC 2 (batería sintetizada, 6 sonidos cada una), SYNTH 1 y SYNTH 2 (12 sonidos), DX (FM de 4 operadores, 8 algoritmos, 10 sonidos) y SAMPLER (7 pads, muestras incluidas + grabación con el micrófono).
+- **Secuenciador**: 16 teclas de paso, 6 patrones por pista, 1/2/4/8 compases (PAGE), grabación en tiempo real (REC), swing, BPM 5–300.
+- **Knobs de pista**: girar = cambiar patrón · pulsar = seleccionar · con MUTE / SOLO / DELETE = silenciar / solo / borrar.
+- **Diseño de sonido**: 4 knobs con páginas (sonido, pitch/modo mono-poly-chord, pan, volumen · ataque, decay, filtro LP/HP, resonancia · reverb, delay, EQ · parámetros FM).
+- **Efectos**: knob FX (reverb, delay, compresor, distorsión, flanger, ducker, lo-fi) en MASTER o SINGLE, sliders FX LEVEL, HIGH PASS y REPEATER, CLEAR FX, UNDO/REDO.
+- **8 proyectos** (3 de ejemplo: House, Hip Hop, Techno) guardados en el navegador.
 
 ## Desarrollo
 El código está en `src/` (`core.js` y `core.css` compartidos). Tras editar, regenera los archivos autónomos:

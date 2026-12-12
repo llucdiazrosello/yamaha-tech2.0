@@ -3,251 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FM·2.0 Synthesizer — Ordenador</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f1c1a%22/%3E%3Cpath d=%22M6 22h20M8 10h8%22 stroke=%22%23e07a3c%22 stroke-width=%223%22/%3E%3Cpath d=%22M8 10v12M22 10v12%22 stroke=%22%23e4dccb%22 stroke-width=%223%22/%3E%3C/svg%3E">
+<title>TECH·2.0 Groovebox — Ordenador</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23d6dadd%22/%3E%3Crect x=%2218%22 width=%2214%22 height=%2232%22 rx=%224%22 fill=%22%23f07a2b%22/%3E%3Ccircle cx=%229%22 cy=%2210%22 r=%224%22 fill=%22%23fff%22/%3E%3Crect x=%224%22 y=%2219%22 width=%2210%22 height=%226%22 rx=%221%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <style>
 /*CORE_CSS*/
-body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100%;padding:24px 16px;overflow:auto;
-  background:radial-gradient(ellipse at 50% 0%,#2a2522 0%,#0d0c0b 65%)}
-.synth{width:min(1380px,100%);background:linear-gradient(180deg,var(--body2),var(--body) 30%);border-radius:10px;
-  box-shadow:0 0 0 1px #000,0 30px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);
-  border-top:8px solid #141211;border-bottom:14px solid #141211}
-.cheek{display:flex}
-.cheek::before,.cheek::after{content:"";width:18px;flex:none;background:linear-gradient(90deg,#120f0d,#2a2421 60%,#120f0d)}
-.cheek>.inner{flex:1;min-width:0}
-.top{display:grid;grid-template-columns:220px 1fr auto;gap:28px;align-items:center;padding:20px 26px 14px}
-.left{display:flex;flex-direction:column;gap:14px}
-.left-knobs{display:flex;gap:16px}
-.left-knobs .knob{width:56px}
-.midi{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em;color:var(--muted);max-width:210px}
-.midi .dot{width:8px;height:8px;border-radius:50%;background:#3a2a26;flex:none}
-.midi.ok .dot{background:#5fe36a;box-shadow:0 0 6px #5fe36a}
-.midi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.center{display:flex;flex-direction:column;gap:12px;min-width:0}
-#lcd .lcd-text{font-size:21px;line-height:1.3;padding:10px 16px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row .dark-btn{height:30px;padding:0 12px}
-.row .lab{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:700;margin:0 2px 0 8px}
-.row .val{font-family:"Courier New",monospace;font-weight:700;color:var(--orange);min-width:34px;text-align:center}
-.knobs{display:grid;grid-template-columns:repeat(3,62px);gap:10px 16px}
-.knobs .knob{width:62px}
-.section-title{font-size:9px;letter-spacing:.3em;color:var(--muted);font-weight:700;padding:0 26px 6px;display:flex;align-items:center;gap:10px}
-.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
-.presets{display:grid;grid-template-columns:repeat(10,1fr);gap:9px 8px;padding:4px 26px 18px}
-.presets .mbtn{height:46px}
-.bottom{display:flex;gap:14px;padding:0 26px 22px;height:250px}
-.wheels{display:flex;gap:10px;flex:none;padding:12px 14px;background:var(--panel);border-radius:6px;box-shadow:inset 0 0 0 1px #000}
-.wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
-.wheel .strip{width:34px;flex:1}
-.wheel span{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:700}
-#kbd{flex:1;border-radius:4px;box-shadow:0 0 0 2px #000}
-.help{width:min(1380px,100%);margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;color:var(--muted);font-size:12px;line-height:1.6}
-.help div{background:#171513;border:1px solid #2a2522;border-radius:6px;padding:12px 14px}
-.help h3{margin:0 0 6px;font-size:10px;letter-spacing:.2em;color:var(--ink)}
-kbd{font-family:"Courier New",monospace;font-weight:700;color:var(--orange);background:#25211e;border:1px solid #3a3430;border-radius:3px;padding:0 5px}
-.key .klabel{white-space:pre-line;line-height:1.15}
-@media (max-width:1050px){.top{grid-template-columns:1fr;}.presets{grid-template-columns:repeat(5,1fr)}}
+body{background:radial-gradient(ellipse at 50% 20%,#2b2f33 0%,#131517 70%);color:#c8ccd0;overflow-x:hidden;overflow-y:auto}
+.wrap{display:flex;flex-direction:column;align-items:center;padding:28px 20px 40px;gap:18px}
+.stage{position:relative;width:1500px;height:380px;transform-origin:top left;flex:none}
+.device{position:absolute;inset:0;display:flex;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px #8f959b,0 2px 0 #9aa0a5,0 14px 0 #7d8389,0 30px 50px rgba(0,0,0,.55)}
+.side-l,.side-r{width:58px;flex:none;display:flex;flex-direction:column;justify-content:space-between;padding:22px 0}
+.side-l{background:linear-gradient(90deg,#b7bcc1,#cfd3d7 70%,#c3c7cb);box-shadow:inset -1px 0 0 #a9aeb3}
+.side-r{background:linear-gradient(270deg,#c75c14,#e57022 70%,#d9661c);box-shadow:inset 1px 0 0 #b9540f}
+.side-l .sbtn,.side-r .sbtn,.side-r .port{flex-direction:column;gap:6px}
+.side-l .sbtn span,.side-r .sbtn span,.side-r .port span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:8.5px}
+.side-l .sbtn i,.side-r .sbtn i{width:22px;height:6px}
+.side-r .sbtn span{color:var(--otext)}
+.side-r .sbtn i{background:linear-gradient(180deg,#ffb066,#ef8a35);box-shadow:0 0 0 1px #b5540f}
+.grey{width:840px;flex:none;position:relative;display:flex;padding:18px 16px 18px 20px;
+  background:linear-gradient(180deg,#e0e3e6,var(--grey) 40%,#cfd3d6)}
+.badge{position:absolute;left:96px;top:0;height:22px;padding:0 12px;display:flex;align-items:center;font-size:11px;font-weight:900;font-style:italic;
+  letter-spacing:.18em;color:#6c7177;border:1px solid #b2b7bc;border-top:0;border-radius:0 0 4px 4px}
+.badge b{color:var(--orange)}
+.drum{width:560px;display:flex;flex-direction:column;justify-content:space-between;padding-right:18px;border-right:1px solid #b5babf}
+.synth{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-left:16px}
+.tk-drum{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);height:192px;padding-top:18px;--knob:52px}
+.tk-synth{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);height:166px;--knob:52px}
+.tops{display:flex;justify-content:space-between;height:26px}
+.dkeys{display:grid;grid-template-columns:repeat(8,60px);grid-template-rows:repeat(2,52px);gap:9px 8px}
+.skeys{display:grid;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(2,52px);gap:9px 8px;justify-content:space-between}
+.orange{flex:1;display:flex;gap:10px;padding:16px 14px 14px 16px;background:linear-gradient(180deg,#f58a3c,var(--orange) 35%,#ea7224)}
+.index{width:104px;padding:6px 0 2px}
+.meter{width:16px;padding:10px 0}
+.sound{width:92px;padding:2px 0 0;--sknob:46px}
+.fxarea{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:146px 1fr;gap:10px 8px;min-width:0}
+.fx{grid-column:1;grid-row:1;--fxknob:50px;padding:2px 0 6px}
+.speaker{grid-column:2/4;grid-row:1}
+.sliders{grid-column:1/4;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:0}
+.status{width:min(1500px,100%);justify-content:center;font-size:13px}
+.help{width:min(1500px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;font-size:12.5px;line-height:1.65;color:#9ca2a8}
+.help div{background:#1b1e21;border:1px solid #2c3135;border-radius:8px;padding:12px 14px}
+.help h3{margin:0 0 6px;font-size:10px;letter-spacing:.22em;color:#e8ecef}
+kbd{font-family:"Courier New",monospace;font-weight:700;color:var(--orange);background:#262a2e;border:1px solid #3a4045;border-radius:3px;padding:0 5px}
+.midi{display:flex;align-items:center;gap:8px;font-size:11px;color:#8b9096}
+.midi i{width:8px;height:8px;border-radius:50%;background:#3a3f44}
+.midi.ok i{background:var(--led-g);box-shadow:0 0 6px var(--led-g)}
+.tk .kn{position:absolute;right:6px;top:2px;font-size:10px;font-weight:700;color:#9aa0a6;font-family:"Courier New",monospace}
 </style>
 </head>
 <body>
 <div class="power" id="power">
-  <div class="brand" style="align-items:center"><b>FM<i>·</i>2.0</b><small>DIGITAL FM SYNTHESIZER</small></div>
+  <div class="logo">TECH<b>·</b>2.0</div>
   <button id="powerBtn" aria-label="Encender">⏻</button>
-  <p>Pulsa para encender (o pulsa cualquier tecla).<br>Toca con el teclado del ordenador o conecta un teclado MIDI por USB.</p>
+  <p>Groovebox: batería, 2 synths, synth FM, sampler y secuenciador de 16 pasos.<br>Pulsa para encender (o cualquier tecla). Se toca con el teclado del ordenador, el ratón o un teclado MIDI USB.</p>
 </div>
 
-<div class="synth"><div class="cheek"><div class="inner">
-  <div class="top">
-    <div class="left">
-      <div class="brand"><b>FM<i>·</i>2.0</b><small>DIGITAL FM SYNTHESIZER</small></div>
-      <div class="left-knobs"><div id="k-volume"></div><div id="k-vel"></div></div>
-      <div class="midi" id="midi"><i class="dot"></i><span>MIDI: buscando…</span></div>
-    </div>
-    <div class="center">
-      <div id="lcd"></div>
-      <div class="row">
-        <button class="dark-btn" id="prev">◄</button>
-        <button class="dark-btn" id="next">►</button>
-        <span class="lab">OCTAVA</span>
-        <button class="dark-btn" id="octDn">−</button><span class="val" id="octVal">C3</span><button class="dark-btn" id="octUp">+</button>
-        <span class="lab">TRANSP.</span>
-        <button class="dark-btn" id="trDn">−</button><span class="val" id="trVal">0</span><button class="dark-btn" id="trUp">+</button>
-        <span style="flex:1"></span>
-        <button class="dark-btn" id="sus">SUSTAIN</button>
-        <button class="dark-btn" id="panic">PANIC</button>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="side-l" data-part="side-left"></div>
+      <div class="grey">
+        <div class="badge">TECH<b>·</b>2.0</div>
+        <div class="drum">
+          <div class="tk-drum" data-part="track-drum"></div>
+          <div class="dkeys" data-part="drum-keys"></div>
+        </div>
+        <div class="synth">
+          <div class="tops" data-part="top-buttons"></div>
+          <div class="tk-synth" data-part="track-synth"></div>
+          <div class="skeys" data-part="synth-keys"></div>
+        </div>
       </div>
-    </div>
-    <div class="knobs">
-      <div id="k-bright"></div><div id="k-attack"></div><div id="k-release"></div>
-      <div id="k-chorus"></div><div id="k-delay"></div><div id="k-reverb"></div>
+      <div class="orange">
+        <div class="index" data-part="index"></div>
+        <div class="meter" data-part="meter"></div>
+        <div class="sound" data-part="sound"></div>
+        <div class="fxarea">
+          <div class="fx" data-part="fx"></div>
+          <div class="speaker" data-part="speaker"></div>
+          <div class="sliders" data-part="sliders"></div>
+        </div>
+      </div>
+      <div class="side-r" data-part="side-right"></div>
     </div>
   </div>
-  <div class="section-title">VOICE SELECT</div>
-  <div class="presets" id="presets"></div>
-  <div class="bottom">
-    <div class="wheels">
-      <div class="wheel"><div id="pitch"></div><span>PITCH</span></div>
-      <div class="wheel"><div id="mod"></div><span>MOD</span></div>
-    </div>
-    <div id="kbd"></div>
+  <div class="status" data-part="status"></div>
+  <div class="midi" id="midi"><i></i><span>MIDI: —</span></div>
+  <div class="help">
+    <div><h3>TOCAR</h3>
+      <kbd>Espacio</kbd> PLAY / STOP<br>
+      Teclas de paso: <kbd>Q</kbd>…<kbd>I</kbd> (1–8) y <kbd>A</kbd>…<kbd>K</kbd> (9–16): activan o desactivan pasos de la pista seleccionada.<br>
+      Teclas de synth: <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd> <kbd>N</kbd> <kbd>M</kbd> (notas de la escala) · <kbd>Intro</kbd> = REC</div>
+    <div><h3>PISTAS Y SONIDO</h3>
+      <kbd>1</kbd>…<kbd>9</kbd> <kbd>0</kbd> <kbd>'</kbd> seleccionan KICK…SAMPLER · <kbd>Mayús</kbd>+número = mute<br>
+      <kbd>↑</kbd> <kbd>↓</kbd> cambiar sonido · <kbd>←</kbd> <kbd>→</kbd> octava · <kbd>Re Pág</kbd> <kbd>Av Pág</kbd> BPM · <kbd>P</kbd> página · <kbd>Esc</kbd> parar sonido</div>
+    <div><h3>COMO EN EL APARATO</h3>
+      Gira un knob de pista (arrastra o rueda) = cambia de patrón (1–6). Púlsalo = selecciona la pista.<br>
+      Mantén <b>MUTE</b>/<b>SOLO</b>/<b>DELETE</b> y pulsa un knob de pista (o púlsalos una vez para fijar el modo).<br>
+      Mantén una tecla de paso y pulsa una tecla de synth = añade esa nota al paso. Los 4 knobs naranjas editan el sonido; el botón de debajo cambia de página.</div>
   </div>
-</div></div></div>
-
-<div class="help">
-  <div><h3>NOTAS</h3>Fila inferior <kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> <kbd>D</kbd> <kbd>C</kbd>… = octava base (teclas blancas y negras).<br>Fila superior <kbd>Q</kbd> <kbd>2</kbd> <kbd>W</kbd> <kbd>3</kbd> <kbd>E</kbd>… = octava siguiente. Las letras aparecen sobre cada tecla.</div>
-  <div><h3>CONTROLES</h3><kbd>←</kbd> <kbd>→</kbd> octava · <kbd>↑</kbd> <kbd>↓</kbd> sonido<br><kbd>Espacio</kbd> (mantener) sustain · <kbd>Re Pág</kbd> <kbd>Av Pág</kbd> transporte · <kbd>Esc</kbd> panic</div>
-  <div><h3>MANDOS Y MIDI</h3>Arrastra los mandos arriba/abajo (Mayús = fino), rueda del ratón o doble clic para resetear.<br>Teclado MIDI USB: notas, velocidad, pitch bend, mod (CC1), sustain (CC64), volumen (CC7) y cambio de programa. Chrome o Edge.</div>
 </div>
 
 <script>
 /*CORE_JS*/
 </script>
 <script>
-(function(){
-  const E = FM20, { Knob, Keyboard, LCD, Strip } = E.ui;
-  const $ = id => document.getElementById(id);
-  const CAT_COLORS = { KEYS:'var(--teal)', BRASS:'var(--orange)', ORGAN:'var(--orange)', ENSEMBLE:'var(--magenta)', PAD:'var(--magenta)',
-    VOICE:'var(--magenta)', BASS:'var(--gold)', BELL:'#6aa0d8', MALLET:'#6aa0d8', WIND:'#6aa0d8', SYNTH:'#8fc04a' };
+(function () {
+  const T = TECH20, $ = id => document.getElementById(id);
+  const DRUM_CODES = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'];
+  const SYNTH_CODES = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM'];
+  const TRACK_CODES = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'];
+  const lab = c => c.replace(/^Key|^Digit/, '');
 
-  let oct = 0, vel = 0.85;
-  const base = () => 48 + oct * 12;
-
-  // --- LCD ---
-  const lcd = LCD($('lcd'));
-  const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
-  function lcdBase() {
-    const p = E.preset;
-    lcd.set(`P${String(E.presetIndex + 1).padStart(2, '0')}  ${p.n}`, `${pad(p.c, 9)}OCT ${E.noteName(base())}${E.sustain ? '  SUS' : ''}`);
-  }
-
-  // --- Mandos ---
-  const knobs = {};
-  ['volume', 'bright', 'attack', 'release', 'chorus', 'delay', 'reverb'].forEach(k => {
-    knobs[k] = Knob($('k-' + k), { label: E.PARAM_LABELS[k], value: E.params[k], def: k === 'volume' ? 0.7 : 0.5, onInput: v => E.set(k, v) });
+  T.mount(document.body, { keyLabels: { drum: DRUM_CODES.map(lab), synth: SYNTH_CODES.map(lab), rec: '↵' } });
+  document.querySelectorAll('.tk').forEach(w => {
+    const id = w.dataset.track; if (id === 'all') return;
+    const s = document.createElement('span'); s.className = 'kn'; s.textContent = id === '10' ? "'" : String((+id + 1) % 10); w.appendChild(s);
   });
-  const velKnob = Knob($('k-vel'), { label: 'VELOC.', value: vel, def: 0.85, onInput: v => { vel = Math.max(0.05, v); lcd.flash('VELOCIDAD TECLADO', bar(v)); } });
-  const bar = v => '█'.repeat(Math.round(v * 14)).padEnd(14, '·') + ' ' + String(Math.round(v * 99)).padStart(2, '0');
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(m => {
+    const ch = m.get('Minus'); const s = document.querySelector('.tk[data-track="10"] .kn'); if (ch && s) s.textContent = ch.toUpperCase();
+  }).catch(() => {});
 
-  // --- Presets ---
-  const pbtns = E.presets.map((p, i) => {
-    const b = document.createElement('button');
-    b.className = 'mbtn';
-    b.innerHTML = `<i class="stripe" style="background:${CAT_COLORS[p.c] || 'var(--teal)'}"></i><i class="led"></i><span class="num">${String(i + 1).padStart(2, '0')}</span><span class="nm">${p.n}</span>`;
-    b.addEventListener('click', () => { start(); E.setPreset(i); });
-    $('presets').appendChild(b);
-    return b;
-  });
-
-  // --- Teclado en pantalla ---
-  const kb = Keyboard($('kbd'), { from: 36, to: 96, onOn: (n, v) => { start(); E.noteOn(n, v); }, onOff: n => E.noteOff(n) });
-  E.onNote = (n, on) => kb.setActive(n, on);
-
-  // --- Ruedas ---
-  Strip($('pitch'), { spring: true, onInput: v => E.setBend(v) });
-  const modStrip = Strip($('mod'), { spring: false, value: 0, onInput: v => E.setMod(v) });
-
-  // --- Mapa del teclado del ordenador ---
-  const MAP = { IntlBackslash: -1, KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7, KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11,
-    Comma: 12, KeyL: 13, Period: 14, Semicolon: 15, Slash: 16,
-    KeyQ: 12, Digit2: 13, KeyW: 14, Digit3: 15, KeyE: 16, KeyR: 17, Digit5: 18, KeyT: 19, Digit6: 20, KeyY: 21, Digit7: 22, KeyU: 23,
-    KeyI: 24, Digit9: 25, KeyO: 26, Digit0: 27, KeyP: 28, BracketLeft: 29, Equal: 30, BracketRight: 31 };
-  const US = { IntlBackslash: '<', Comma: ',', Period: '.', Semicolon: ';', Slash: '/', BracketLeft: '[', Equal: '=', BracketRight: ']' };
-  let chars = {};
-  Object.keys(MAP).forEach(c => chars[c] = US[c] || c.replace(/^Key|^Digit/, ''));
-  if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
-    navigator.keyboard.getLayoutMap().then(m => {
-      Object.keys(MAP).forEach(c => { const ch = m.get(c); if (ch) chars[c] = ch.toUpperCase(); });
-      updateLabels();
-    }).catch(() => {});
+  // escalar el aparato al ancho de la ventana
+  function fit() {
+    const s = Math.min(1.3, (window.innerWidth - 40) / 1500), st = $('stage');
+    st.style.transform = 'scale(' + s + ')';
+    st.style.marginBottom = (380 * s - 380) + 'px';
+    st.style.marginRight = (1500 * s - 1500) + 'px';
   }
-  function updateLabels() {
-    const lab = {};
-    Object.keys(MAP).forEach(c => {
-      const n = base() + MAP[c];
-      lab[n] = lab[n] ? (c.startsWith('Key') || c.startsWith('Digit') ? chars[c] + '\n' + lab[n] : lab[n] + '\n' + chars[c]) : chars[c];
-    });
-    kb.setLabels(lab);
-    $('octVal').textContent = E.noteName(base());
-  }
+  addEventListener('resize', fit); fit();
 
-  function setOct(d) {
-    oct = Math.max(-3, Math.min(3, oct + d));
-    updateLabels(); lcdBase(); lcd.flash('OCTAVA', `BASE ${E.noteName(base())}  (${oct >= 0 ? '+' : ''}${oct})`);
-  }
-  function setTr(d) {
-    E.transpose = d === 0 ? 0 : Math.max(-12, Math.min(12, E.transpose + d));
-    $('trVal').textContent = (E.transpose > 0 ? '+' : '') + E.transpose;
-    lcd.flash('TRANSPORTE', `${E.transpose > 0 ? '+' : ''}${E.transpose} SEMITONOS`);
-  }
-
-  const down = new Map();
-  window.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const c = e.code;
-    if (c in MAP) {
-      e.preventDefault();
-      if (e.repeat || down.has(c)) return;
-      start();
-      const n = base() + MAP[c]; down.set(c, n); E.noteOn(n, vel);
-      return;
-    }
-    switch (c) {
-      case 'Space': e.preventDefault(); if (!e.repeat) { start(); E.setSustain(true); } break;
-      case 'ArrowLeft': e.preventDefault(); setOct(-1); break;
-      case 'ArrowRight': e.preventDefault(); setOct(1); break;
-      case 'ArrowUp': e.preventDefault(); start(); E.setPreset(E.presetIndex - 1); break;
-      case 'ArrowDown': e.preventDefault(); start(); E.setPreset(E.presetIndex + 1); break;
-      case 'PageUp': e.preventDefault(); setTr(1); break;
-      case 'PageDown': e.preventDefault(); setTr(-1); break;
-      case 'Home': e.preventDefault(); setTr(0); break;
-      case 'Escape': panic(); break;
-    }
-  }, true);
-  window.addEventListener('keyup', e => {
-    const c = e.code;
-    if (down.has(c)) { E.noteOff(down.get(c)); down.delete(c); }
-    if (c === 'Space') { e.preventDefault(); E.setSustain(false); }
-  }, true);
-  window.addEventListener('blur', () => { down.forEach(n => E.noteOff(n)); down.clear(); E.setSustain(false); });
-  // que los botones no se queden con el foco (Espacio los pulsaría)
-  document.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
-
-  // --- Botones ---
-  $('prev').onclick = () => { start(); E.setPreset(E.presetIndex - 1); };
-  $('next').onclick = () => { start(); E.setPreset(E.presetIndex + 1); };
-  $('octDn').onclick = () => setOct(-1); $('octUp').onclick = () => setOct(1);
-  $('trDn').onclick = () => setTr(-1); $('trUp').onclick = () => setTr(1);
-  $('sus').onclick = () => { start(); E.setSustain(!E.sustain); };
-  $('panic').onclick = panic;
-  function panic() { down.clear(); E.allOff(); E.setSustain(false); lcd.flash('PANIC', 'TODAS LAS NOTAS OFF'); }
-
-  // --- Cambios del motor -> UI ---
-  let saveT, booting;
-  E.onChange = (name, v) => {
-    if (knobs[name]) { knobs[name].set(v); if (!booting) lcd.flash(E.PARAM_LABELS[name], bar(v)); }
-    if (name === 'preset') { pbtns.forEach((b, i) => b.classList.toggle('sel', i === v)); lcdBase(); }
-    if (name === 'sustain') { $('sus').classList.toggle('on', v); lcdBase(); }
-    if (name === 'mod') modStrip.set(v);
-    clearTimeout(saveT); saveT = setTimeout(E.save, 400);
-  };
-
-  // --- Encendido ---
   let started = false;
   function start() {
-    if (started) { E.init(); return; }
-    started = true;
-    E.init();
-    $('power').classList.add('hide');
-    lcd.flash('*  FM·2.0  READY  *', 'DIGITAL FM SYNTH', 1500);
-    E.initMIDI((ok, txt) => { $('midi').classList.toggle('ok', !!ok); $('midi').querySelector('span').textContent = 'MIDI: ' + txt; });
+    if (started) return; started = true;
+    T.init(); $('power').classList.add('hide');
+    T.initMIDI(names => { $('midi').classList.toggle('ok', !!(names && names.length)); $('midi').querySelector('span').textContent = 'MIDI: ' + (names == null ? 'no disponible (usa Chrome o Edge)' : names.length ? names.join(', ') : 'conecta un teclado MIDI USB'); });
   }
   $('powerBtn').onclick = start;
   $('power').addEventListener('pointerdown', e => { if (e.target === $('power')) start(); });
+  document.addEventListener('pointerdown', () => { if (started) T.init(); });
 
-  booting = true;
-  E.load();
-  updateLabels(); lcdBase();
-  booting = false;
+  // teclado del ordenador
+  const down = new Set();
+  const press = (sel, on) => { const el = document.querySelector(sel); if (el) el.classList.toggle('pressed', on); };
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const c = e.code;
+    if (!started) start();
+    if (e.repeat && (DRUM_CODES.includes(c) || SYNTH_CODES.includes(c) || c === 'Space' || TRACK_CODES.includes(c))) { e.preventDefault(); return; }
+    let k;
+    if ((k = SYNTH_CODES.indexOf(c)) >= 0) { e.preventDefault(); if (down.has(c)) return; down.add(c); press('.skey[data-k="' + k + '"]', true); T.synthKeyDown(k, .85); return; }
+    if ((k = DRUM_CODES.indexOf(c)) >= 0) { e.preventDefault(); press('.dkey[data-k="' + k + '"]', true); T.toggleStep(k); return; }
+    if ((k = TRACK_CODES.indexOf(c)) >= 0) { e.preventDefault(); if (e.shiftKey) T.toggleMute(k); else T.selectTrack(k); return; }
+    switch (c) {
+      case 'Space': e.preventDefault(); T.playing ? T.stop() : T.play(); break;
+      case 'Enter': case 'NumpadEnter': e.preventDefault(); T.toggleRec(); break;
+      case 'ArrowUp': e.preventDefault(); T.turnSound(1); break;
+      case 'ArrowDown': e.preventDefault(); T.turnSound(-1); break;
+      case 'ArrowLeft': e.preventDefault(); T.setOctave(T.octave - 1); break;
+      case 'ArrowRight': e.preventDefault(); T.setOctave(T.octave + 1); break;
+      case 'PageUp': e.preventDefault(); T.setBpm(T.bpm + 1); break;
+      case 'PageDown': e.preventDefault(); T.setBpm(T.bpm - 1); break;
+      case 'KeyP': T.nextPage(); break;
+      case 'Escape': T.panic(); break;
+    }
+  });
+  addEventListener('keyup', e => {
+    const c = e.code; let k;
+    if ((k = SYNTH_CODES.indexOf(c)) >= 0) { down.delete(c); press('.skey[data-k="' + k + '"]', false); T.synthKeyUp(k); }
+    if ((k = DRUM_CODES.indexOf(c)) >= 0) press('.dkey[data-k="' + k + '"]', false);
+  });
+  addEventListener('blur', () => { down.forEach(c => { const k = SYNTH_CODES.indexOf(c); if (k >= 0) { T.synthKeyUp(k); press('.skey[data-k="' + k + '"]', false); } }); down.clear(); });
 })();
 </script>
 </body>
