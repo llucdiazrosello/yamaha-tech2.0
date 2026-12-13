@@ -5,6 +5,7 @@ Groovebox para el navegador inspirada en el flujo de trabajo de las "music produ
 - **`movil.html`**: panel táctil multitoque (mejor en horizontal).
 - **`ordenador.html`**: el panel completo; se toca con el teclado del PC, el ratón o un teclado MIDI USB (Chrome/Edge).
 - **`index.html`**: página de inicio.
+- **`grabadora/`**: grabadora de cinta de bolsillo, web instalable (PWA). Ver `grabadora/CLAUDE.md`.
 
 ## Qué tiene
 - **11 pistas**: KICK, SNARE, CLAP, HAT 1, HAT 2, PERC 1, PERC 2 (batería sintetizada, 6 sonidos cada una), SYNTH 1 y SYNTH 2 (12 sonidos), DX (FM de 4 operadores, 8 algoritmos, 10 sonidos) y SAMPLER (7 pads, muestras incluidas + grabación con el micrófono).
