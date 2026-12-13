@@ -764,7 +764,18 @@ function loop(now) {
 })();
 
 // iOS pausa el audio al salir de la app
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rec) stopRec(); if (cueDir) cueOff(false); if (S.mode === 'play') pause(); } });
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { if (rec) stopRec(); if (cueDir) cueOff(false); if (S.mode === 'play') pause(); return; }
+  // al volver: recoge lo grabado desde los otros aparatos (sampler, efectos, arpa), que guardan en esta misma base
+  if (S.mode !== 'stop' || rec || !db) return;
+  const all = (await dbAll()).filter(t => t.pcm && t.pcm.length).sort((a, b) => a.created - b.created);
+  if (all.length === S.tracks.length) return;
+  const curId = track()?.id, known = new Map(S.tracks.map(t => [t.id, t]));
+  S.tracks = all.map(t => known.get(t.id) || t);
+  const k = S.tracks.findIndex(t => t.id === curId); S.cur = k < 0 ? S.tracks.length - 1 : k;
+  if (k < 0) S.pos = dur();
+  if (listOpen) renderList();
+});
 
 // puente para una app nativa (botones de volumen): window.grabadora.vol(+1 | -1)
 window.grabadora = { vol: nudge, play: playPress, rec: recPress, stop };

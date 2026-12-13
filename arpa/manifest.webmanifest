@@ -1,0 +1,10 @@
+{
+  "name": "Arpa de acordes", "short_name": "Arpa",
+  "description": "Arpa de acordes con ritmos",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#5a3a2a", "theme_color": "#5a3a2a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
