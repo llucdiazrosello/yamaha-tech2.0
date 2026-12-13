@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Grabadora</title>
 <meta name="description" content="Grabadora de cinta digital de bolsillo: disco que gira y se arrastra para escuchar hacia atrás y hacia delante.">
-<meta name="theme-color" content="#121214">
+<meta name="theme-color" content="#c9cacc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,13 +18,14 @@
 <style>
 :root{--bg:#121214;--ink:#e9e9ea;--dim:#8b8c90;--red:#ff3b2f;--key:#2a2a2d;--keyhi:#3a3a3e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:#121214;overflow:hidden;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{height:100%;background:#c4c5c7}
+body{height:100%}
+body{margin:0;background:#c4c5c7;overflow:hidden;overscroll-behavior:none;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 /* ---------- cuerpo ---------- */
-.dev{--w:min(100vw,calc(100svh * .62));position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:var(--w);height:100svh;
+.dev{--w:100vw;position:fixed;inset:0;width:100%;height:100%;
  padding:calc(env(safe-area-inset-top) + var(--w)*.07) calc(var(--w)*.08) calc(env(safe-area-inset-bottom) + var(--w)*.09);
  background:
   repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 3px),
@@ -45,6 +46,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .led.r{background:var(--red);box-shadow:0 0 8px 2px rgba(255,59,47,.8)}
 .led.g{background:#38e07b;box-shadow:0 0 8px 2px rgba(56,224,123,.6)}
 .led.o{background:#ffb02e;box-shadow:0 0 8px 2px rgba(255,176,46,.6)}
+
+@media (min-aspect-ratio:7/10){html,body{background:#121214}.dev{--w:calc(100vh * .62);width:var(--w);left:0;right:0;margin:0 auto}}
 
 /* ---------- disco ---------- */
 .reelwell{flex:1;display:grid;place-items:center}
@@ -346,7 +349,7 @@ async function stopRec() {
   const pcm = new Int16Array(r.n); let o = 0;
   for (const c of r.chunks) { pcm.set(c, o); o += c.length; }
   const t = { id: Date.now() + '' + Math.floor(Math.random() * 1e3), sr: r.sr, pcm, created: Date.now() };
-  S.tracks.push(t); S.cur = S.tracks.length - 1; S.pos = 0;
+  S.tracks.push(t); S.cur = S.tracks.length - 1; S.pos = dur();
   say('guardado'); dbPut(t);
 }
 function addTrack(t) { S.tracks.push(t); S.cur = S.tracks.length - 1; S.pos = 0; dbPut(t); }
@@ -576,6 +579,7 @@ function loop(now) {
   const all = await dbAll();
   S.tracks = all.filter(t => t.pcm && t.pcm.length).sort((a, b) => a.created - b.created);
   S.cur = Math.max(0, S.tracks.length - 1);
+  S.pos = dur();
   document.fonts?.ready.then(fit);
   fit(); requestAnimationFrame(loop);
 })();

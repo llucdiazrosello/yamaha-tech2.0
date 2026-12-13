@@ -1,5 +1,5 @@
 // Grabadora — funciona sin conexión. Red primero; si no hay, lo guardado.
-const VERSION = 'grabadora-v2';
+const VERSION = 'grabadora-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

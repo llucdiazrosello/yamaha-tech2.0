@@ -19,7 +19,7 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 |---|---|
 | `index.html` | Toda la app: HTML + CSS + JS en un solo archivo, sin dependencias salvo Google Fonts (Inter, Space Mono). |
 | `manifest.webmanifest` | PWA: `start_url`/`scope` = `./`, standalone, vertical, fondo `#121214`. |
-| `sw.js` | Service worker propio (scope `/yamaha-tech2.0/grabadora/`), red primero y caché como respaldo. Caché `grabadora-v2`: **sube la versión** al cambiar archivos del shell. |
+| `sw.js` | Service worker propio (scope `/yamaha-tech2.0/grabadora/`), red primero y caché como respaldo. Caché `grabadora-v3`: **sube la versión** al cambiar archivos del shell. |
 | `icons/` | `icon-180.png` (apple-touch-icon), `icon-192.png`, `icon-512.png` (maskable). Generados con Playwright desde HTML del disco. |
 
 ## Controles (mapeo del TP-7)
@@ -39,7 +39,8 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 
 ## Decisiones y límites
 
-- **La pantalla entera es la grabadora**, sin nada más alrededor (petición expresa del usuario). Las instrucciones y los extras solo se ven en la página de ayuda. El aparato ocupa `100svh` y un ancho de `min(100vw, 62% del alto)`; los botones laterales sobresalen hacia dentro desde los bordes de la pantalla.
+- **La pantalla entera es la grabadora**, sin nada más alrededor (petición expresa del usuario). Las instrucciones y los extras solo se ven en la página de ayuda. En móvil el aparato es `position:fixed; inset:0` (no usar `svh`: en Safari deja huecos) y el fondo de `html`/`body` y el `theme-color` son del mismo aluminio, para que no se vean bandas oscuras bajo las barras de Safari ni en las zonas seguras. Solo en pantallas anchas (`min-aspect-ratio: 7/10`) se centra con proporción fija. Los botones laterales sobresalen hacia dentro desde los bordes.
+- **El cabezal se queda al final de lo grabado** al parar una grabación y al abrir la app (como una cinta real), para poder rebobinar con el borde izquierdo o el disco sin darle a play. ▶ desde el final vuelve a empezar desde 0.
 
 - **Los botones de volumen físicos del iPhone NO se pueden leer desde una web** (ni en Safari ni como PWA instalada). Por eso los botones de cue están dibujados en el borde izquierdo, en la misma posición. La única vía real sería una app nativa iOS (Swift: `WKWebView` cargando esta página + KVO de `AVAudioSession.outputVolume` + `MPVolumeView` oculto para quitar el HUD y devolver el volumen al valor base tras cada pulsación). Requiere Mac + Xcode; no se ha hecho. La web ya expone el puente: `window.grabadora.vol(+1|-1)` (cada llamada alarga el cue 380 ms, pensado para pulsaciones repetidas), además de `.play()`, `.rec()`, `.stop()`.
 - No se usa el nombre ni el logo de Teenage Engineering: la serigrafía pone «field recorder · 7». Copia de estética y funcionamiento, no de marca.
