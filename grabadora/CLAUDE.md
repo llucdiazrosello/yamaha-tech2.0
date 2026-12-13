@@ -19,7 +19,8 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 |---|---|
 | `index.html` | Toda la app: HTML + CSS + JS en un solo archivo, sin dependencias salvo Google Fonts (Inter, Space Mono). |
 | `manifest.webmanifest` | PWA: `start_url`/`scope` = `./`, standalone, vertical, fondo `#121214`. |
-| `sw.js` | Service worker propio (scope `/yamaha-tech2.0/grabadora/`), red primero y caché como respaldo. Caché `grabadora-v3`: **sube la versión** al cambiar archivos del shell. |
+| `mp3.js` | Worker que convierte a MP3 con `lib/lame.min.js` (lamejs 1.2.1, LGPL). |
+| `sw.js` | Service worker propio (scope `/yamaha-tech2.0/grabadora/`), red primero y caché como respaldo. Caché `grabadora-v4`: **sube la versión** al cambiar archivos del shell. |
 | `icons/` | `icon-180.png` (apple-touch-icon), `icon-192.png`, `icon-512.png` (maskable). Generados con Playwright desde HTML del disco. |
 
 ## Controles (mapeo del TP-7)
@@ -35,6 +36,7 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 | Botones de volumen físicos | Teclas `AudioVolumeUp/Down` (y `VolumeUp/Down`) = cue adelante/atrás. Solo funciona si el navegador entrega esos eventos (algunos Android); en iPhone nunca. |
 | Borde derecho (memo) | Mantener = graba al instante; soltar = para. |
 | Teclado | ↑/↓ cue, espacio ▶, R ●, S ■, ←/→ pistas, Supr borrar, Esc cancelar. |
+| Deslizar a la derecha (sobre el aparato, fuera del disco y los botones) | Abre la pantalla **Grabaciones** (`#grabaciones`); se cierra deslizando a la izquierda, con ✕ o con atrás. Cada grabación: ▶/pausa, barra para saltar, tocar el nombre = renombrar, **Enviar al sinte**, Descargar/Guardar MP3, WAV, Compartir, Borrar (dos toques). |
 | Botón «?» (encima de +) | Abre la página de ayuda a pantalla completa (`#ayuda`; el botón atrás de Android la cierra). Dentro: instrucciones + Compartir pista (WAV vía `navigator.share` o descarga), Importar audio, Color (aluminio/negro, en `localStorage`). |
 
 ## Decisiones y límites
@@ -46,6 +48,14 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 - No se usa el nombre ni el logo de Teenage Engineering: la serigrafía pone «field recorder · 7». Copia de estética y funcionamiento, no de marca.
 - El micrófono exige HTTPS: servirla por la wifi local con `http://IP` no permite grabar. Hace falta GitHub Pages (o cualquier hosting HTTPS).
 - Un artifact de claude.ai tampoco sirve: el sandbox bloquea el micrófono.
+
+## Exportar y enviar al sintetizador
+
+- **MP3:** `mp3.js` es un Web Worker que codifica con lamejs (`lib/lame.min.js`, LGPL, sin modificar, licencia en `lib/lame.LICENSE.txt`) a 192 kbps mono. El blob se cachea en `t.mp3` (se borra al renombrar). **WAV:** 16 bit mono, función `wav(t)`.
+- **Entrega del archivo:** en iPhone/iPad (`IOS`) siempre por la hoja de compartir (`navigator.share`, trae «Guardar en Archivos»), porque las descargas desde una PWA instalada fallan en iOS. En el resto, descarga con `<a download>`. «Compartir» fuerza la hoja de compartir. Nombre del archivo = nombre de la grabación sin acentos ni símbolos, o `grabacion-AAAAMMDD-HHMM`.
+- **Enviar al sinte:** grabadora y groovebox (`../movil.html`, `../ordenador.html`) están en el mismo origen (`llucdiazrosello.github.io`), así que comparten IndexedDB. La grabadora pide un nombre (obligatorio), lo guarda y escribe `{id, name, sr, pcm, created, sent}` en la base **`sinte-buzon`**, store `samples` (mismo `id` que la pista: reenviar sustituye). Marca la pista con `sent: true` (etiqueta «en el sinte»).
+- **Lado del groovebox** (`src/core.js`, `loadInbox()`; tras editar, `python src/build.py`): al arrancar el audio (`init()`) y cada vez que la página vuelve a primer plano lee el buzón, convierte cada muestra en `AudioBuffer` (recorta el silencio inicial y normaliza a 0,9) y la añade a `A.lib` con el nombre en mayúsculas y `ext: id`. Las nuevas o reenviadas (control en `localStorage['sinte-buzon-vistos']`) muestran «GRABADORA → PAD n» + nombre, seleccionan la pista SAMPLER y ponen la más reciente en el pad actual. Las demás se eligen girando SOUND en el SAMPLER.
+- Ojo: los proyectos del groovebox guardan los pads por índice de `A.lib` (7 muestras de serie, luego las del buzón por fecha). No hay opción de quitar muestras del buzón para no desordenar esos índices.
 
 ## Cómo funciona por dentro (`index.html`)
 
@@ -65,4 +75,5 @@ Servir la raíz del repo (`python3 -m http.server 8765` en `yamaha-tech2.0/`) y 
 
 - Probar en iPhone y Android reales (latencia del scrub, salida por altavoz tras grabar).
 - App nativa iOS para usar los botones de volumen (ver arriba).
-- Marcas dentro de una pista, renombrar pistas, ganancia de entrada.
+- Marcas dentro de una pista, ganancia de entrada.
+- En el groovebox, un botón para cargar archivos de audio (ahora solo recibe lo que envía la grabadora).

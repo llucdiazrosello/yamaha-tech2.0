@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.035) 1px 2px,transparent 2px 3px),
   linear-gradient(160deg,#eceded 0%,#c9cacc 38%,#b3b5b8 62%,#d7d8da 100%);
  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 30px 60px -20px rgba(0,0,0,.8),0 2px 0 #77787b;
- display:flex;flex-direction:column;gap:calc(var(--w)*.05);overflow:hidden}
+ display:flex;flex-direction:column;gap:calc(var(--w)*.05);overflow:hidden;touch-action:none}
 .dev.black{background:
   repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
   linear-gradient(160deg,#3a3b3e 0%,#252628 45%,#1b1c1e 100%);box-shadow:inset 0 1px 0 #555,0 30px 60px -20px #000,0 2px 0 #000}
@@ -101,6 +101,29 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sheet h1{font-size:32px;line-height:1.05;margin:8px 0}
 .sheet h2{font-size:17px;margin:26px 0 6px}
 .sheet p{color:var(--dim);margin:8px 0}
+.list{touch-action:pan-y;display:block;transform:translateX(-100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.list.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.list header p{margin:0;color:var(--dim)}
+.recs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.rc{background:#1c1d20;border:1px solid #2a2b2f;border-radius:18px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:center}
+.rc.on{border-color:#ff3b2f}
+.pp{grid-row:span 2;width:52px;height:52px;border-radius:50%;background:#f2f2f3;color:#111;display:grid;place-items:center}
+.pp svg{width:20px;height:20px;fill:currentColor}
+.nm{font-weight:700;font-size:17px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:28px}
+.mt{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.pb{grid-column:1/-1;height:28px;display:flex;align-items:center;cursor:pointer;margin-top:4px}
+.pb i{display:block;height:4px;width:100%;border-radius:2px;background:#333438;position:relative;overflow:hidden}
+.pb b{position:absolute;inset:0 auto 0 0;width:0;background:#ff3b2f}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.acts button{min-height:44px;padding:0 16px;border-radius:22px;background:#2a2b2f;font-size:15px;font-weight:700}
+.acts .mp3{background:#2a2b2f}
+.acts .sinte{background:#ff3b2f;color:#fff}
+.tag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:10px;background:#ff3b2f22;color:#ff8a80;font-size:12px;font-weight:700;vertical-align:2px}
+.synlink{display:inline-flex;align-items:center;min-height:44px;color:#ff8a80;font-weight:700;text-decoration:none}
+.acts .del{margin-inline-start:auto;background:none;color:var(--dim);font-weight:500}
+.acts .del.sure{color:#ff3b2f}
+.empty{color:var(--dim);text-align:center;padding:48px 0}
+@media (prefers-reduced-motion:reduce){.list,.list.open{transition:none}}
 .close{min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:#1f2023;border:1px solid #2e2f33}
 
 /* ---------- debajo ---------- */
@@ -160,14 +183,21 @@ dt{color:var(--ink);font-weight:700}dd{margin:0}
   <h2>Botones de volumen</h2>
   <p>Si el navegador deja pasar los botones de volumen del móvil (algunos Android), subir volumen avanza y bajar retrocede. En iPhone, Apple no deja que ninguna web los use: usa los dos botones del borde izquierdo de la pantalla, que están justo a su altura.</p>
   <h2>Tus grabaciones</h2>
-  <p>Se guardan en este móvil. Si borras la app o los datos del navegador, se pierden: comparte las que quieras conservar.</p>
+  <p><b>Desliza el dedo hacia la derecha</b> sobre la grabadora (fuera del disco) para ver todas tus grabaciones: escúchalas, cámbiales el nombre, expórtalas en MP3 o WAV o <b>envíalas directamente al sintetizador</b>: le pones nombre y aparece en el SAMPLER del sinte con ese nombre (girando SOUND las ves todas). Se cierra deslizando a la izquierda.</p>
+  <p>Se guardan en este móvil. Si borras la app o los datos del navegador, se pierden: exporta las que quieras conservar.</p>
   <div class="bar">
-   <button id="share">Compartir pista</button>
+   <button id="openList">Ver grabaciones</button>
    <label>Importar audio<input type="file" id="imp" accept="audio/*"></label>
    <button id="skin">Color aluminio / negro</button>
   </div>
   <h2>Con teclado</h2>
   <p>↑ ↓ avance / retroceso · espacio ▶ · R ● · S ■ · ← → pistas.</p>
+ </div>
+</section>
+<section class="sheet list" id="list" aria-label="Grabaciones">
+ <div>
+  <header><div><h1>Grabaciones</h1><p id="listInfo"></p><a class="synlink" id="synLink" href="../movil.html">Abrir sintetizador ↗</a></div><button class="close" id="closeList" aria-label="Volver a la grabadora">✕</button></header>
+  <ul class="recs" id="recs"></ul>
  </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -189,7 +219,7 @@ const idb = () => new Promise(res => {
     r.onerror = () => res(null);
   } catch { res(null); }
 });
-const dbPut = t => db && new Promise(r => { const tx = db.transaction('tracks', 'readwrite'); tx.objectStore('tracks').put({ id: t.id, sr: t.sr, pcm: t.pcm, created: t.created }); tx.oncomplete = r; tx.onerror = r; });
+const dbPut = t => db && new Promise(r => { const tx = db.transaction('tracks', 'readwrite'); tx.objectStore('tracks').put({ id: t.id, sr: t.sr, pcm: t.pcm, created: t.created, name: t.name || '', sent: !!t.sent }); tx.oncomplete = r; tx.onerror = r; });
 const dbDel = id => db && new Promise(r => { const tx = db.transaction('tracks', 'readwrite'); tx.objectStore('tracks').delete(id); tx.oncomplete = r; tx.onerror = r; });
 const dbAll = () => db ? new Promise(r => { const q = db.transaction('tracks').objectStore('tracks').getAll(); q.onsuccess = () => r(q.result || []); q.onerror = () => r([]); }) : [];
 
@@ -231,10 +261,10 @@ function peaks(t) {
 
 // una fuente que suena en una dirección a una velocidad; la posición se calcula a partir del reloj
 let src = null;
-function startSrc(dir, rate, dest = out) {
+function startSrc(dir, rate, dest) {
   const keep = S.pos; stopSrc(); S.pos = keep;
   const t = track(); if (!t) return;
-  audio(); bufs(t);
+  audio(); bufs(t); dest = dest || out;
   const D = dur();
   const off = dir > 0 ? S.pos : D - S.pos;
   if (off >= D - 0.005) return;
@@ -471,29 +501,177 @@ function wav(t) {
   new Int16Array(b, 44).set(t.pcm);
   return new Blob([b], { type: 'audio/wav' });
 }
-$('share').addEventListener('click', async () => {
-  const t = track(); if (!t) return toast('No hay ninguna pista');
-  const d = new Date(t.created), p = x => String(x).padStart(2, '0');
-  const name = `grabacion-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.wav`;
-  const file = new File([wav(t)], name, { type: 'audio/wav' });
-  try {
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
-  } catch (e) { if (e.name === 'AbortError') return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-});
 $('skin').addEventListener('click', () => {
   const b = $('dev').classList.toggle('black');
   try { localStorage.setItem('skin', b ? 'black' : ''); } catch {}
 });
 try { if (localStorage.getItem('skin') === 'black') $('dev').classList.add('black'); } catch {}
 
-/* ---------------- página de ayuda (#ayuda: el botón atrás de Android la cierra) ---------------- */
-const showHelp = () => { const on = location.hash === '#ayuda'; $('help').hidden = !on; if (on) { if (S.mode === 'play') pause(); $('closeHelp').focus(); } };
-$('helpBtn').addEventListener('click', () => { click(); location.hash = 'ayuda'; });
-$('closeHelp').addEventListener('click', () => { history.length > 1 && location.hash === '#ayuda' ? history.back() : (location.hash = ''); setTimeout(showHelp, 50); });
-addEventListener('hashchange', showHelp);
-showHelp();
+/* ---------------- exportar ---------------- */
+const pad = x => String(x).padStart(2, '0');
+const dateTxt = ms => { const d = new Date(ms); return `${d.getDate()} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const tName = (t, i) => t.name || 'Grabación ' + (i + 1);
+const durTxt = t => { const s = t.pcm.length / t.sr, m = Math.floor(s / 60); return m + ':' + pad(Math.floor(s % 60)); };
+function fileBase(t, i) {
+  const d = new Date(t.created), stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const n = (t.name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+  return n ? n : 'grabacion-' + stamp;
+}
+function mp3(t, onP) {
+  if (t.mp3) return Promise.resolve(t.mp3);
+  return new Promise((ok, ko) => {
+    let w;
+    try { w = new Worker('mp3.js'); } catch (e) { return ko(e); }
+    w.onmessage = e => { if (e.data.done) { w.terminate(); t.mp3 = e.data.blob; ok(t.mp3); } else onP && onP(e.data.p); };
+    w.onerror = e => { w.terminate(); ko(e); };
+    w.postMessage({ pcm: t.pcm, sr: t.sr, kbps: 192 });
+  });
+}
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+async function deliver(blob, name, share) {
+  const file = new File([blob], name, { type: blob.type });
+  // en iPhone las descargas desde una app instalada fallan: la hoja de compartir trae «Guardar en Archivos»
+  if ((share || IOS) && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e.name !== 'AbortError') toast('No se pudo compartir'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  toast('Descargado: ' + name);
+}
+async function exportTrack(i, fmt, btn) {
+  const t = S.tracks[i]; if (!t) return;
+  const label = btn.textContent;
+  try {
+    let blob;
+    if (fmt === 'wav') blob = wav(t);
+    else { btn.disabled = true; blob = await mp3(t, p => { btn.textContent = Math.round(p * 100) + ' %'; }); }
+    btn.textContent = label; btn.disabled = false;
+    await deliver(blob, fileBase(t, i) + '.' + (fmt === 'wav' ? 'wav' : 'mp3'), fmt === 'share');
+  } catch (e) { btn.textContent = label; btn.disabled = false; toast('No se pudo convertir a MP3'); }
+}
+
+/* ---------------- enviar al sintetizador ----------------
+   La grabadora y el groovebox (../movil.html, ../ordenador.html) están en el mismo origen, así que
+   comparten IndexedDB. La grabadora deja la muestra en el buzón «sinte-buzon» y el groovebox la recoge
+   al abrirse o al volver a primer plano. Mismo id = se sustituye (renombrar y reenviar actualiza). */
+function sendToSynth(t) {
+  return new Promise(ok => {
+    try {
+      const r = indexedDB.open('sinte-buzon', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('samples', { keyPath: 'id' });
+      r.onerror = () => ok(false);
+      r.onsuccess = () => {
+        const d = r.result, tx = d.transaction('samples', 'readwrite');
+        tx.objectStore('samples').put({ id: t.id, name: t.name, sr: t.sr, pcm: t.pcm, created: t.created, sent: Date.now() });
+        tx.oncomplete = () => { d.close(); ok(true); };
+        tx.onerror = () => { d.close(); ok(false); };
+      };
+    } catch { ok(false); }
+  });
+}
+if (!matchMedia('(pointer:coarse)').matches) $('synLink').href = '../ordenador.html';
+
+/* ---------------- pantalla de grabaciones ---------------- */
+const recs = $('recs');
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const PLAY = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2l6 3.8-6 3.8z"/></svg>', PAUSE = '<svg viewBox="0 0 10 10"><rect x="2" y="1.5" width="2.2" height="7" rx=".4"/><rect x="5.8" y="1.5" width="2.2" height="7" rx=".4"/></svg>';
+function renderList() {
+  const n = S.tracks.length, total = S.tracks.reduce((a, t) => a + t.pcm.length / t.sr, 0);
+  $('listInfo').textContent = n ? `${n} ${n === 1 ? 'grabación' : 'grabaciones'} · ${Math.floor(total / 60)} min ${Math.round(total % 60)} s` : '';
+  // la más reciente arriba
+  recs.innerHTML = n ? S.tracks.map((t, i) => i).reverse().map(i => { const t = S.tracks[i]; return `
+   <li class="rc" data-i="${i}">
+    <button class="pp" data-a="play" aria-label="Reproducir">${PLAY}</button>
+    <button class="nm" data-a="name" aria-label="Cambiar nombre">${esc(tName(t, i))}</button>
+    <span class="mt"><span class="tm">${durTxt(t)}</span> · ${dateTxt(t.created)}${t.sent ? '<span class="tag">en el sinte</span>' : ''}</span>
+    <div class="pb" data-a="seek" aria-label="Posición"><i><b></b></i></div>
+    <div class="acts">
+     <button class="sinte" data-a="sinte">${t.sent ? 'Reenviar al sinte' : 'Enviar al sinte'}</button>
+     <button class="mp3" data-a="mp3">${IOS ? 'Guardar MP3' : 'Descargar MP3'}</button>
+     <button data-a="wav">WAV</button>
+     <button data-a="share">Compartir</button>
+     <button class="del" data-a="del">Borrar</button>
+    </div>
+   </li>`; }).join('') : '<li class="empty">Aún no hay grabaciones. Pulsa ● en la grabadora.</li>';
+  syncList();
+}
+// actualiza el elemento que suena (se llama en cada frame mientras la lista está abierta)
+function syncList() {
+  for (const li of recs.children) {
+    const i = +li.dataset.i; if (isNaN(i) || !S.tracks[i]) continue;
+    const on = i === S.cur && (S.mode === 'play' || S.mode === 'cue' || S.mode === 'scrub');
+    li.classList.toggle('on', i === S.cur && S.mode !== 'stop');
+    const pp = li.querySelector('.pp'), want = on ? PAUSE : PLAY;
+    if (pp.dataset.s !== String(on)) { pp.innerHTML = want; pp.dataset.s = on; pp.setAttribute('aria-label', on ? 'Pausa' : 'Reproducir'); }
+    const t = S.tracks[i], d = t.pcm.length / t.sr, p = i === S.cur ? S.pos / d : 0;
+    li.querySelector('.pb b').style.width = (p >= .999 && !on ? 0 : p * 100) + '%';
+    li.querySelector('.tm').textContent = i === S.cur && S.mode !== 'stop' ? tfmt(S.pos).slice(0, 5) + ' / ' + durTxt(t) : durTxt(t);
+  }
+}
+recs.addEventListener('click', async e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const li = el.closest('.rc'), i = +li.dataset.i, t = S.tracks[i], a = el.dataset.a;
+  audio();
+  if (S.mode === 'rec' && (a === 'play' || a === 'seek' || a === 'del')) return toast('Primero para la grabación');
+  if (a === 'play') {
+    if (i === S.cur && S.mode === 'play') pause();
+    else { if (i !== S.cur) { stopSrc(); S.cur = i; S.pos = 0; } play(); }
+  } else if (a === 'seek') {
+    const r = el.getBoundingClientRect(), was = S.mode === 'play' && i === S.cur;
+    stopSrc(); S.cur = i; S.pos = clamp((e.clientX - r.left) / r.width, 0, 1) * (t.pcm.length / t.sr);
+    if (was) play(); else setMode('stop');
+  } else if (a === 'name') {
+    const v = prompt('Nombre de la grabación', tName(t, i));
+    if (v !== null) { t.name = v.trim().slice(0, 60); delete t.mp3; dbPut(t); renderList(); }
+  } else if (a === 'sinte') {
+    const v = prompt('¿Con qué nombre llega al sintetizador?', t.name || '');
+    if (v === null) return;
+    const nm = v.trim().slice(0, 40);
+    if (!nm) return toast('Ponle un nombre para reconocerla en el sinte');
+    t.name = nm; delete t.mp3;
+    if (await sendToSynth(t)) { t.sent = true; dbPut(t); renderList(); toast(`«${nm}» enviado. Ábrelo en el sinte → SAMPLER`); }
+    else toast('No se pudo enviar al sintetizador');
+  } else if (a === 'mp3' || a === 'wav' || a === 'share') exportTrack(i, a, el);
+  else if (a === 'del') {
+    if (!el.classList.contains('sure')) { el.classList.add('sure'); el.textContent = '¿Borrar? Toca otra vez'; setTimeout(() => { el.classList.remove('sure'); el.textContent = 'Borrar'; }, 3000); return; }
+    S.cur = i; await delTrack(); renderList();
+  }
+  syncList();
+});
+
+/* ---------------- páginas: #ayuda y #grabaciones (el botón atrás de Android las cierra) ---------------- */
+let listOpen = false;
+function route() {
+  const h = location.hash;
+  $('help').hidden = h !== '#ayuda';
+  listOpen = h === '#grabaciones';
+  $('list').classList.toggle('open', listOpen);
+  $('list').setAttribute('aria-hidden', !listOpen);
+  if (h === '#ayuda') { if (S.mode === 'play') pause(); $('closeHelp').focus(); }
+  if (listOpen) renderList();
+}
+const openPage = name => { click(); location.hash = name; };
+const closePage = () => { if (location.hash) { history.length > 1 ? history.back() : (location.hash = ''); } setTimeout(route, 60); };
+$('helpBtn').addEventListener('click', () => openPage('ayuda'));
+$('closeHelp').addEventListener('click', closePage);
+$('closeList').addEventListener('click', closePage);
+$('openList').addEventListener('click', () => { location.replace('#grabaciones'); route(); });
+addEventListener('hashchange', route);
+
+// deslizar a la derecha sobre la grabadora abre la lista; a la izquierda sobre la lista la cierra
+function swipe(el, dir, act, skip) {
+  let s0 = null;
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; s0 = skip && skip(e) ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+  el.addEventListener('pointerup', e => {
+    if (!s0) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y, dt = performance.now() - s0.t; s0 = null;
+    if (dx * dir > 60 && Math.abs(dy) < Math.abs(dx) * .6 && dt < 800) act();
+  }, true);
+  el.addEventListener('pointercancel', () => { s0 = null; }, true);
+}
+swipe($('dev'), 1, () => openPage('grabaciones'), e => e.target.closest('#reel, button'));
+swipe($('list'), -1, closePage, e => e.target.closest('.pb'));
 
 /* ---------------- pantalla ---------------- */
 const cv = $('scr'), g = cv.getContext('2d');
@@ -569,6 +747,7 @@ function loop(now) {
   else if (!grab) S.angle += (S.pos - lastPos) / SPR * 360;
   lastPos = S.pos;
   disc.style.transform = `rotate(${S.angle % 360}deg)`;
+  if (listOpen) syncList();
   draw(now);
   requestAnimationFrame(loop);
 }
@@ -581,7 +760,7 @@ function loop(now) {
   S.cur = Math.max(0, S.tracks.length - 1);
   S.pos = dur();
   document.fonts?.ready.then(fit);
-  fit(); requestAnimationFrame(loop);
+  fit(); route(); requestAnimationFrame(loop);
 })();
 
 // iOS pausa el audio al salir de la app

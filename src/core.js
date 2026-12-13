@@ -283,6 +283,7 @@
       A.lib[k] = { name, buf: null };
       renderSample(dur, build).then(b => { A.lib[k].buf = b; }).catch(() => {});
     });
+    loadInbox();
     // desbloqueo iOS
     const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, 22050); b.connect(ctx.destination); b.start(0);
     if (ctx.state !== 'running') ctx.resume();
@@ -890,6 +891,50 @@
       setTimeout(() => { if (recorder === mr) mr.stop(); }, 5000);
     } catch (e) { msg('REC SAMPLE', 'SIN PERMISO DE MICRÓFONO'); }
   }
+
+  // --- muestras enviadas desde la grabadora (grabadora/) ---
+  // Mismo origen → misma IndexedDB: la grabadora deja {id, name, sr, pcm} en «sinte-buzon».
+  // Se recogen al arrancar el audio y cada vez que la página vuelve a primer plano. Las nuevas
+  // (o reenviadas) se avisan en pantalla y la última se pone en el pad del SAMPLER seleccionado.
+  const SEEN_KEY = 'sinte-buzon-vistos';
+  function inboxBuffer(s) {
+    const pcm = s.pcm, n = pcm && pcm.length; if (!n) return null;
+    let st = 0; while (st < n - 1 && Math.abs(pcm[st]) < 655) st++;
+    const len = n - st, b = A.ctx.createBuffer(1, len, s.sr), d = b.getChannelData(0);
+    let pk = 0; for (let k = 0; k < len; k++) { d[k] = pcm[st + k] / 32768; pk = Math.max(pk, Math.abs(d[k])); }
+    if (pk > 0) for (let k = 0; k < len; k++) d[k] *= .9 / pk;
+    return b;
+  }
+  function loadInbox() {
+    if (!A.ctx || !window.indexedDB) return;
+    let r; try { r = indexedDB.open('sinte-buzon', 1); } catch (e) { return; }
+    r.onupgradeneeded = () => r.result.createObjectStore('samples', { keyPath: 'id' });
+    r.onsuccess = () => {
+      const d = r.result, q = d.transaction('samples').objectStore('samples').getAll();
+      q.onsuccess = () => {
+        d.close();
+        let seen = {}; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) {}
+        let fresh = null;
+        (q.result || []).sort((a, b) => a.created - b.created).forEach(s => {
+          let e = A.lib.find(x => x.ext === s.id);
+          if (e && e.sent === s.sent) return;
+          const buf = inboxBuffer(s); if (!buf) return;
+          const name = String(s.name || 'GRABACIÓN').toUpperCase().slice(0, 24);
+          if (e) Object.assign(e, { name, buf, sent: s.sent });
+          else A.lib.push(e = { name, buf, ext: s.id, sent: s.sent });
+          if (seen[s.id] !== s.sent) { seen[s.id] = s.sent; if (!fresh || s.sent > fresh.sent) fresh = e; }
+        });
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+        if (fresh) {
+          trk(10).slots[App.lastSlot] = A.lib.indexOf(fresh);
+          if (App.sel !== 10) selectTrack(10);
+          save(); UI.render();
+          msg('GRABADORA → PAD ' + (App.lastSlot + 1), fresh.name);
+        }
+      };
+    };
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadInbox(); });
 
   // --- MIDI ---
   async function initMIDI(cb) {
