@@ -19,7 +19,7 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 |---|---|
 | `index.html` | Toda la app: HTML + CSS + JS en un solo archivo, sin dependencias salvo Google Fonts (Inter, Space Mono). |
 | `manifest.webmanifest` | PWA: `start_url`/`scope` = `./`, standalone, vertical, fondo `#121214`. |
-| `sw.js` | Service worker propio (scope `/yamaha-tech2.0/grabadora/`), red primero y caché como respaldo. Caché `grabadora-v1`: **sube la versión** al cambiar archivos del shell. |
+| `sw.js` | Service worker propio (scope `/yamaha-tech2.0/grabadora/`), red primero y caché como respaldo. Caché `grabadora-v2`: **sube la versión** al cambiar archivos del shell. |
 | `icons/` | `icon-180.png` (apple-touch-icon), `icon-192.png`, `icon-512.png` (maskable). Generados con Playwright desde HTML del disco. |
 
 ## Controles (mapeo del TP-7)
@@ -31,12 +31,15 @@ Web app instalable (PWA) que replica la estética y el funcionamiento de una gra
 | ■ | Para (si ya está parado, vuelve a 0). Mantener 0,9 s → «¿borrar?» (● sí, ■ no). |
 | − / + | Pista anterior / siguiente. |
 | Disco | Arrastrar en círculo: horario = adelante, antihorario = atrás, con sonido de scratch. Si sonaba, al soltar sigue. 1 vuelta = 1,8 s de audio (33⅓ rpm). |
-| Lateral izquierdo (2 botones, donde están los de volumen del iPhone) | Mantener = cue ×8 adelante/atrás; toque corto = salto de 3 s. |
-| Lateral derecho (memo) | Mantener = graba al instante; soltar = para. |
+| Borde izquierdo (2 botones, donde están los de volumen del iPhone) | Mantener = cue ×8 adelante/atrás; toque corto = salto de 3 s. |
+| Botones de volumen físicos | Teclas `AudioVolumeUp/Down` (y `VolumeUp/Down`) = cue adelante/atrás. Solo funciona si el navegador entrega esos eventos (algunos Android); en iPhone nunca. |
+| Borde derecho (memo) | Mantener = graba al instante; soltar = para. |
 | Teclado | ↑/↓ cue, espacio ▶, R ●, S ■, ←/→ pistas, Supr borrar, Esc cancelar. |
-| Debajo del aparato | Compartir pista (WAV vía `navigator.share` o descarga), Importar audio, Color (aluminio/negro, en `localStorage`). |
+| Botón «?» (encima de +) | Abre la página de ayuda a pantalla completa (`#ayuda`; el botón atrás de Android la cierra). Dentro: instrucciones + Compartir pista (WAV vía `navigator.share` o descarga), Importar audio, Color (aluminio/negro, en `localStorage`). |
 
 ## Decisiones y límites
+
+- **La pantalla entera es la grabadora**, sin nada más alrededor (petición expresa del usuario). Las instrucciones y los extras solo se ven en la página de ayuda. El aparato ocupa `100svh` y un ancho de `min(100vw, 62% del alto)`; los botones laterales sobresalen hacia dentro desde los bordes de la pantalla.
 
 - **Los botones de volumen físicos del iPhone NO se pueden leer desde una web** (ni en Safari ni como PWA instalada). Por eso los botones de cue están dibujados en el borde izquierdo, en la misma posición. La única vía real sería una app nativa iOS (Swift: `WKWebView` cargando esta página + KVO de `AVAudioSession.outputVolume` + `MPVolumeView` oculto para quitar el HUD y devolver el volumen al valor base tras cada pulsación). Requiere Mac + Xcode; no se ha hecho. La web ya expone el puente: `window.grabadora.vol(+1|-1)` (cada llamada alarga el cue 380 ms, pensado para pulsaciones repetidas), además de `.play()`, `.rec()`, `.stop()`.
 - No se usa el nombre ni el logo de Teenage Engineering: la serigrafía pone «field recorder · 7». Copia de estética y funcionamiento, no de marca.
